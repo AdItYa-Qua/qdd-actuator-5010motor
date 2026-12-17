@@ -324,6 +324,20 @@ Y is the Lewis form factor from standard tables for 20° full-depth teeth. The p
 
 Working for the sun: 35.4 / (8 × 0.6 × 0.29) = 25.4 MPa, then × 2.73 = 69.4 MPa, and 300 / 69.4 = 4.3.
 
+**FE re-check of the root stress.** Lewis treats the tooth as a plain cantilever and ignores the stress concentration in the root fillet. A later 2D finite-element study of the generated teeth found larger root stress factors, which is the stress for F = 1 N on a 1 mm × 1 mm tooth:
+
+- **Sun:** 3.80, against 1/Y = 3.45 for Lewis
+- **Planet:** 4.18, against 2.79 for Lewis. The negative profile shift thins its root.
+
+With the same loads and factors the results are:
+
+| Gear | Lewis SF | FE SF |
+| --- | --- | --- |
+| Sun | 4.3 | 3.9 (76.5 MPa) |
+| Planet | 3.8 | **2.5** (84.1 MPa) |
+
+The planet is now the governing gear in bending. The design still passes, and contact (safety factor 1.8) remains the limit overall.
+
 ### 4.5 Surface contact stress (pitting)
 
 Teeth can also fail by surface fatigue where they touch. The contact (Hertz) stress, AGMA form:
@@ -586,7 +600,7 @@ A 5010-based quasi-direct-drive actuator with a single-stage 6:1 planetary gearb
 | Gears | m 0.6 mm, 20°, sun 15 / planet 30 (×3) / ring 75, face 8 mm |
 | Profile shift | +0.30 / −0.30 / −0.30 (zero-sum), centre distance 13.500 mm |
 | Checks | Coaxial 30 ✓, assembly 90/3 = 30 ✓, neighbour gap 4.54 mm ✓, contact ratio 1.52 / 2.14 ✓ |
-| Strength (30 A) | Bending SF 4.3 sun / 3.8 planet / 5.4 ring; contact SF 1.8 sun–planet / 4.0 planet–ring |
+| Strength (30 A) | Bending SF 4.3 sun / 3.8 planet / 5.4 ring by Lewis (FE re-check: 3.9 sun / 2.5 planet); contact SF 1.8 sun–planet / 4.0 planet–ring |
 | Peak output torque | 2.22 N·m (30 A) |
 | Continuous output torque | 0.74 N·m (10 A, thermally limited) |
 | Efficiency | ≈ 97% |
