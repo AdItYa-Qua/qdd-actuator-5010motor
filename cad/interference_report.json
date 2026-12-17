@@ -1,0 +1,118 @@
+{
+ "clashes": [
+  [
+   "01_mid_housing",
+   "B10_screw_M3x20_SHCS_1",
+   16.235
+  ],
+  [
+   "01_mid_housing",
+   "B10_screw_M3x20_SHCS_2",
+   16.235
+  ],
+  [
+   "01_mid_housing",
+   "B10_screw_M3x20_SHCS_3",
+   16.235
+  ],
+  [
+   "01_mid_housing",
+   "B10_screw_M3x20_SHCS_4",
+   16.235
+  ],
+  [
+   "01_mid_housing",
+   "B10_screw_M3x20_SHCS_5",
+   16.235
+  ],
+  [
+   "01_mid_housing",
+   "B10_screw_M3x20_SHCS_6",
+   16.235
+  ],
+  [
+   "01_mid_housing",
+   "B11_screw_M2.5x25_SHCS_1",
+   5.962
+  ],
+  [
+   "01_mid_housing",
+   "B11_screw_M2.5x25_SHCS_2",
+   5.962
+  ],
+  [
+   "01_mid_housing",
+   "B11_screw_M2.5x25_SHCS_3",
+   5.962
+  ],
+  [
+   "01_mid_housing",
+   "B11_screw_M2.5x25_SHCS_4",
+   5.962
+  ],
+  [
+   "01_mid_housing",
+   "B11_screw_M2.5x25_SHCS_5",
+   5.962
+  ],
+  [
+   "01_mid_housing",
+   "B11_screw_M2.5x25_SHCS_6",
+   5.962
+  ],
+  [
+   "08_carrier",
+   "B12_screw_M2.5x6_SHCS_1",
+   7.249
+  ],
+  [
+   "08_carrier",
+   "B12_screw_M2.5x6_SHCS_2",
+   7.249
+  ],
+  [
+   "08_carrier",
+   "B12_screw_M2.5x6_SHCS_3",
+   7.249
+  ]
+ ],
+ "gaps": {
+  "04_sun_shaft | 07_planet_gear_30T_1": 0.0122,
+  "06_ring_gear_75T | 07_planet_gear_30T_2": 0.0115,
+  "07_planet_gear_30T_1 | 07_planet_gear_30T_2": 4.5433,
+  "05_rotor_bell | 02_rear_cover": 0.5,
+  "05_rotor_bell | B02_stator_coils_x12_1": 0.7,
+  "B03_magnet_arc_x14_1 | B01_stator_5010_12N_1": 0.2949,
+  "08_carrier | B06_bearing_61806_1": 0.0,
+  "10_shaft_spacer | 01_mid_housing": 2.7,
+  "05_rotor_bell | 01_mid_housing": 0.5,
+  "04_sun_shaft | 01_mid_housing": 1.3185,
+  "04_sun_shaft | 02_rear_cover": 3.0,
+  "05_rotor_bell | B04_bearing_686ZZ_1": 0.0,
+  "10_shaft_spacer | B04_bearing_686ZZ_2": 0.0
+ },
+ "mass": {
+  "01_mid_housing": 81.1,
+  "02_rear_cover": 64.5,
+  "03_front_housing": 75.4,
+  "04_sun_shaft": 10.1,
+  "05_rotor_bell": 26.3,
+  "06_ring_gear_75T": 38.5,
+  "07_planet_gear_30T": 10.1,
+  "08_carrier": 32.1,
+  "09_output_flange": 9.5,
+  "10_shaft_spacer": 0.2,
+  "B01_stator_5010_12N": 62.5,
+  "B02_stator_coils_x12": 12.5,
+  "B03_magnet_arc_x14": 8.5,
+  "B04_bearing_686ZZ": 2.6,
+  "B05_bearing_MR105ZZ": 1.1,
+  "B06_bearing_61806": 22.9,
+  "B07_wave_spring_42": 0.5,
+  "B08_pin_D5x14": 2.1,
+  "B09_dowel_D3x8": 0.4,
+  "B10_screw_M3x20_SHCS": 1.6,
+  "B11_screw_M2.5x25_SHCS": 1.2,
+  "B12_screw_M2.5x6_SHCS": 0.5
+ }
+}

@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step 2: topology and gear ratio</title>
+<meta name="claude:search" content="An interactive visual explainer for step 2 of a quasi-direct-drive actuator design: choosing a single-stage planetary gearbox and its 6:1 ratio. Readers watch animated sun, planet and ring gears, switch which member is held, and drag a ratio slider that checks torque, gear geometry and back-drivability limits. It reads like an engineering design notebook page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5f6470,#a3a7b8);--line:light-dark(#dcdee5,#2a2d40);--soft:light-dark(#f3f4f8,#161827);--acc:light-dark(#1d2bd8,#8f99ff);--warm:light-dark(#c2410c,#ff9a62);--ok:light-dark(#0f7a3d,#57d08a);--bad:light-dark(#b42318,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.mute{color:var(--mute)}.acc{color:var(--acc)}
+.f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;background:var(--soft);border-left:3px solid var(--acc);padding:12px 14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.f b{color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:40px 0 56px}
+.why{font-size:14.5px;color:var(--mute)}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:14px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.nav a{color:var(--ink);text-decoration:none;flex:none}.nav a:hover{color:var(--acc)}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:5}}
+#gb{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.count{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.count div{border-top:3px solid var(--line);padding-top:6px;font-size:13px;color:var(--mute)}
+.count b{display:block;font-family:Spectral,serif;font-size:26px;color:var(--ink);font-weight:600}
+.count .s{border-color:#e8862f}.count .c{border-color:#2f9e5b}.count .r{border-color:#7b61d6}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+  <nav class="nav scroll"><a href="#why">Why a planetary</a><a href="#held">Which member is held</a><a href="#window">The ratio window</a><a href="#stages">One stage</a><a href="#result">Result</a></nav>
+  <div class="hero hgrid">
+    <div>
+      <p class="mute" style="margin-bottom:6px">QDD actuator · Step 2 of 8</p>
+      <h1>Sun in, ring held, carrier out: 6:1 is the only ratio that fits</h1>
+      <p>The torque target needs at least 5.4:1. The gears that fit inside the Ø53 motor bell allow at most 6:1. So the ratio is 6.000:1, from a 15-tooth sun and a 75-tooth ring.</p>
+      <div class="modes" id="modes"></div>
+      <div class="count"><div class="s">input turns<b id="cin">0.00</b></div><div class="c">output turns<b id="cout">0.00</b></div><div>ratio<b id="crat">6.00</b></div></div>
+      <p class="why" id="mnote" style="margin-top:12px"></p>
+      <button class="btn" id="play">Pause</button>
+    </div>
+    <svg id="gb" viewBox="-200 -200 400 400" role="img" aria-label="Animated planetary gearbox: orange sun, teal planets, purple ring, green carrier"></svg>
+  </div>
+</div>
+
+<style>
+.cmp{display:grid;gap:10px;margin-top:18px}
+.cr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:16px;align-items:center;padding:14px 16px;border:1px solid var(--line);border-radius:10px}
+.cr.win{border:2px solid var(--acc);background:color-mix(in srgb,var(--acc) 6%,transparent)}
+.cr .n{font-weight:600}
+.mb{display:grid;gap:3px;font-size:12.5px;color:var(--mute)}
+.tr{height:12px;background:var(--soft);border-radius:6px;position:relative;overflow:hidden}
+.tr i{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:6px}
+.tr.e i{background:var(--ok)}
+.cr .v{font-size:14px}
+.hdr{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr);gap:16px;font-size:13px;color:var(--mute);padding:0 16px}
+@media(max-width:760px){.cr,.hdr{grid-template-columns:1fr}.hdr{display:none}}
+</style>
+<section id="why"><div class="wrap">
+  <h2>A planetary is the only reducer that is coaxial, efficient and back-drivable at 4–10:1</h2>
+  <p>Five reducer types could sit between the motor and the joint. Bars show the typical ratio range (log scale, 1 to 160) and the best typical efficiency (scale 50 to 100%). The QDD brief rules out anything with a high ratio or poor back-drivability.</p>
+  <div class="hdr"><span>Reducer</span><span>Typical ratio</span><span>Efficiency</span><span>Verdict</span></div>
+  <div class="cmp" id="cmp"></div>
+</div></section>
+
+<style>
+.hcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:18px}
+.hc{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:8px;align-content:start}
+.hc.win{border:2px solid var(--acc)}
+.hc h3{font-family:Spectral,serif;font-weight:500;font-size:21px;margin:0}
+.big{font-family:Spectral,serif;font-size:40px;font-weight:600;line-height:1}
+.hc .why{margin:0}
+</style>
+<section id="held"><div class="wrap">
+  <h2>Holding the ring gives the most reduction from the same gears</h2>
+  <p>Every planetary follows one equation (Willis). Fix one member, drive another, and the third is the output. With 15 and 75 teeth there are three useful choices. Click one to see it move in the animation at the top.</p>
+  <div class="f">(ω<sub>s</sub> − ω<sub>c</sub>) / (ω<sub>r</sub> − ω<sub>c</sub>) = −Z<sub>r</sub> / Z<sub>s</sub>
+ring held (ω<sub>r</sub> = 0)  →  <b>i = ω<sub>s</sub> / ω<sub>c</sub> = 1 + Z<sub>r</sub>/Z<sub>s</sub> = 1 + 75/15 = 6.0</b></div>
+  <div class="hcards" id="hcards"></div>
+</div></section>
+
+<style>
+.wgrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:36px;align-items:start;margin-top:18px}
+#nl{width:100%;height:auto}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.ctl label span{color:var(--acc);font-family:ui-monospace,monospace}
+.chk{display:grid;gap:10px;margin-top:10px}
+.ck{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;font-size:14.5px}
+.ck i{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff}
+.ck i.y{background:var(--ok)}.ck i.n{background:var(--bad)}
+.ck b{display:block}
+.opt{display:grid;gap:10px;margin-top:16px}
+.ob{display:grid;gap:4px;font-size:13.5px}
+.ob .tr{height:18px}
+.ob .tr .lim{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+@media(max-width:860px){.wgrid{grid-template-columns:1fr}}
+</style>
+<section id="window"><div class="wrap">
+  <h2>Three limits leave a window from 5.4 to 6.0</h2>
+  <p>Drag the ratio. Torque sets the lower limit, the gears that fit inside the Ø53 motor bell set the upper limit, and the QDD idea sets an outer limit of about 10. Only ratios inside the green window pass all three.</p>
+  <div class="wgrid">
+    <div>
+      <svg id="nl" viewBox="0 0 640 150" role="img" aria-label="Number line of gear ratio with the feasible window from 5.4 to 6"></svg>
+      <div class="ctl"><label for="ri">Gear ratio <span id="riv">6.0 : 1</span></label><input id="ri" type="range" min="2" max="12" step="0.1" value="6"></div>
+      <div class="opt" id="opt"></div>
+    </div>
+    <div class="chk" id="chk"></div>
+  </div>
+</div></section>
+
+<style>
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:18px}
+.sg .hc .bar{display:grid;gap:4px;font-size:13.5px}
+.sg .tr{height:18px}
+</style>
+<section id="stages"><div class="wrap">
+  <h2>One stage keeps efficiency near 97% and backlash from a single mesh</h2>
+  <p>A second stage would add torque, but every penalty it brings works against the QDD brief.</p>
+  <div class="sg" id="sg"></div>
+</div></section>
+
+<style>
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:18px}
+.res div{background:var(--soft);border-radius:10px;padding:16px}
+.res b{display:block;font-family:Spectral,serif;font-size:28px;font-weight:600}
+.res span{font-size:13px;color:var(--mute)}
+</style>
+<section id="result"><div class="wrap">
+  <h2>What 6:1 delivers</h2>
+  <p>These numbers carry into Step 3 (gear geometry) and Step 4 (strength).</p>
+  <div class="res">
+    <div><b>2.22 N·m</b><span>peak output (0.382 × 6 × 0.97)</span></div>
+    <div><b>0.74 N·m</b><span>continuous output (0.127 × 6 × 0.97)</span></div>
+    <div><b>36 ×</b><span>reflected rotor inertia (6²)</span></div>
+    <div><b>≈ 3,000 rpm</b><span>no-load output at 24 V (750 × 24 ÷ 6)</span></div>
+    <div><b>Same way</b><span>carrier turns with the sun</span></div>
+  </div>
+  <p class="mute" style="margin-top:24px;font-size:14px">Benchmarks: MIT Mini Cheetah single-stage 6:1 (<a class="acc" href="https://humanoid.guide/planetary-gearbox-humanoid-joints/">humanoid.guide</a>); Unitree A1 9.1:1 (<a class="acc" href="https://westonrobot.github.io/docs-legacy/robot_user_guide/unitree/a1.html">Weston Robot</a>). Reducer ratio and efficiency ranges are typical textbook values.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id), fx=(v,d=2)=>Number(v).toFixed(d);
+const A=20*Math.PI/180, TAN=Math.tan(A), inv=a=>Math.tan(a)-a;
+const m=0.6, zs=15, zp=30, zr=75, aC=m*(zs+zp)/2, S=7;
+
+/* involute outlines (same maths as the design) */
+function ext(z,x){const r=m*z/2,rb=r*Math.cos(A),ra=r+m*(1+x),rf=r-m*(1.25-x),s=m*(Math.PI/2+2*x*TAN),psi=s/(2*r);
+ const h=R=>psi+inv(A)-inv(Math.acos(Math.min(1,rb/R)));const r0=Math.max(rb,rf),P=(R,t)=>[R*Math.cos(t)*S,R*Math.sin(t)*S],p=[];
+ for(let i=0;i<z;i++){const c=2*Math.PI*i/z,h0=h(r0),hT=h(ra);if(rf<rb)p.push(P(rf,c-h0));
+  for(let k=0;k<=5;k++){const R=r0+(ra-r0)*k/5;p.push(P(R,c-h(R)));}for(let k=5;k>=0;k--){const R=r0+(ra-r0)*k/5;p.push(P(R,c+h(R)));}
+  if(rf<rb)p.push(P(rf,c+h0));const a0=c+h0,a1=c+2*Math.PI/z-h0;for(let k=1;k<3;k++)p.push(P(rf,a0+(a1-a0)*k/3));}
+ return 'M'+p.map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+'Z';}
+function ring(z,x,od){const r=m*z/2,rb=r*Math.cos(A),ra=r-m*(1-x),rf=r+m*(1.25+x),w=m*(Math.PI/2+2*x*TAN),psi=w/(2*r);
+ const h=R=>psi+inv(A)-inv(Math.acos(Math.min(1,rb/R)));const P=(R,t)=>[R*Math.cos(t)*S,R*Math.sin(t)*S],p=[];
+ for(let k=0;k<z;k++){const c=(2*k+1)*Math.PI/z,hi=h(ra);for(let j=0;j<=4;j++){const R=ra+(rf-ra)*j/4;p.push(P(R,c-h(R)));}
+  for(let j=4;j>=0;j--){const R=ra+(rf-ra)*j/4;p.push(P(R,c+h(R)));}const a0=c+hi,a1=c+2*Math.PI/z-hi;p.push(P(ra,(a0+a1)/2));}
+ const R=od/2*S;return `M${R} 0A${R} ${R} 0 1 0 ${-R} 0A${R} ${R} 0 1 0 ${R} 0Z M`+p.reverse().map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+'Z';}
+
+const beta=[0,1,2].map(i=>2*Math.PI*i/3), gamma=beta.map(b=>b+Math.PI-Math.PI/30), deg=r=>r*180/Math.PI;
+const sunP=ext(zs,0.3), plP=ext(zp,-0.3), riP=ring(zr,-0.3,52);
+$('gb').innerHTML=`<g id="gr"><path d="${riP}" fill="#7b61d6" fill-opacity=".85" fill-rule="evenodd"/></g>
+<g id="gc"><circle r="${(aC+3)*S}" fill="none" stroke="#2f9e5b" stroke-width="10" stroke-opacity=".35"/>${beta.map(b=>`<line x1="0" y1="0" x2="${aC*S*Math.cos(b)}" y2="${aC*S*Math.sin(b)}" stroke="#2f9e5b" stroke-width="8" stroke-linecap="round" stroke-opacity=".55"/>`).join('')}</g>
+${beta.map((b,i)=>`<g id="p${i}"><path d="${plP}" fill="#1aa59a"/><circle r="${5*S}" fill="var(--bg)"/><circle r="${2.5*S}" fill="#2f9e5b"/></g>`).join('')}
+<g id="gs"><path d="${sunP}" fill="#e8862f"/><circle r="${3*S}" fill="var(--ink)" fill-opacity=".7"/></g>
+<text x="0" y="192" text-anchor="middle" font-size="13" fill="var(--mute)">orange sun 15T · teal planets 30T · purple ring 75T · green carrier</text>`;
+
+const MODES={
+ ring:{label:'Ring held (chosen)',f:t=>({s:t,c:t/6,r:0}),inp:'s',out:'c',note:'Sun drives, ring is held, the carrier (green arms) is the output: 6 sun turns give 1 carrier turn, in the same direction.'},
+ carrier:{label:'Carrier held',f:t=>({s:t,c:0,r:-t/5}),inp:'s',out:'r',note:'Sun drives, carrier is held, the ring is the output: 5 sun turns give 1 ring turn backwards. Less reduction, and a big rotating ring.'},
+ sun:{label:'Sun held',f:t=>({s:0,c:t*zr/(zr+zs),r:t}),inp:'r',out:'c',note:'Ring drives, sun is held, carrier is the output: only 1.2:1. Almost no reduction.'}};
+let mode='ring', t=0, run=!matchMedia('(prefers-reduced-motion: reduce)').matches, last=performance.now();
+$('modes').innerHTML=Object.entries(MODES).map(([k,v])=>`<button class="btn${k===mode?' on':''}" data-m="${k}">${v.label}</button>`).join('');
+function setMode(k){mode=k;t=0;document.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===k));$('mnote').textContent=MODES[k].note;document.querySelectorAll('.hc').forEach(c=>c.classList.toggle('win',c.dataset.k===k));draw();}
+function draw(){const M=MODES[mode],a=M.f(t),pa=a.c+(a.r-a.c)*zr/zp;
+ $('gs').setAttribute('transform',`rotate(${deg(a.s)})`);$('gr').setAttribute('transform',`rotate(${deg(a.r)})`);$('gc').setAttribute('transform',`rotate(${deg(a.c)})`);
+ beta.forEach((b,i)=>{const q=b+a.c;$('p'+i).setAttribute('transform',`translate(${aC*S*Math.cos(q)} ${aC*S*Math.sin(q)}) rotate(${deg(gamma[i]+pa)})`);});
+ const tin=a[M.inp]/(2*Math.PI), tout=a[M.out]/(2*Math.PI);$('cin').textContent=fx(tin);$('cout').textContent=fx(tout);$('crat').textContent=tout?fx(tin/tout):'—';}
+function loop(n){const dt=Math.min(.05,Math.max(0,(n-last)/1000));last=n;if(run){t+=dt*1.4;draw();}requestAnimationFrame(loop);}
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.m)));
+$('play').addEventListener('click',()=>{run=!run;$('play').textContent=run?'Pause':'Play';});
+$('play').textContent=run?'Pause':'Play';
+
+/* reducer comparison */
+const L=v=>Math.log10(v)/Math.log10(160)*100;
+const R=[
+ ['Single-stage planetary',3,10,95,98,'Chosen: coaxial, load shared by 3 planets, one mesh stage, back-drivable.',1],
+ ['Two-stage planetary',15,50,90,93,'Rejected: ratio above the QDD range; double backlash.',0],
+ ['Cycloidal',10,100,80,90,'Rejected: poorly back-drivable at high ratio; hard to make.',0],
+ ['Strain wave (harmonic)',30,160,60,80,'Rejected: cannot be back-driven; flexible spline lowers stiffness.',0],
+ ['Belt or capstan',1,10,94,96,'Rejected: offset pulleys widen the unit; not coaxial.',0]];
+$('cmp').innerHTML=R.map(r=>`<div class="cr${r[6]?' win':''}"><div class="n">${r[0]}</div>
+<div class="mb">${r[1]}–${r[2]} : 1<div class="tr"><i style="left:${L(r[1])}%;width:${Math.max(2,L(r[2])-L(r[1]))}%"></i></div></div>
+<div class="mb">${r[3]}–${r[4]} %<div class="tr e"><i style="left:0;width:${(r[4]-50)*2}%"></i></div></div>
+<div class="v">${r[5]}</div></div>`).join('');
+
+/* held member cards */
+const H=[['ring','Ring held','6.0','1 + Zr/Zs = 1 + 75/15','Highest single-stage ratio. Output turns the same way as the motor, and sits near the axis on a compact bearing.'],
+ ['carrier','Carrier held','−5.0','−Zr/Zs = −75/15','One unit of ratio less, output reversed, and the large rotating ring needs a large bearing.'],
+ ['sun','Sun held','1.2','1 + Zs/Zr = 1 + 15/75','Ring in, carrier out: almost no reduction.']];
+$('hcards').innerHTML=H.map(h=>`<button class="hc${h[0]==='ring'?' win':''}" data-k="${h[0]}" style="font:inherit;text-align:left;background:var(--bg);color:var(--ink);cursor:pointer"><h3>${h[1]}</h3><span class="big">${h[2]}</span><span class="mono" style="font-family:ui-monospace,monospace;font-size:13.5px">${h[3]}</span><p class="why">${h[4]}</p></button>`).join('');
+document.querySelectorAll('.hc').forEach(c=>c.addEventListener('click',()=>{setMode(c.dataset.k);$('gb').scrollIntoView({behavior:'smooth',block:'center'});}));
+
+/* ratio window */
+const X=v=>40+(v-1)/(12-1)*560;
+function windowDraw(){
+ const i=+$('ri').value, kt=60/(2*Math.PI*750), tout=kt*30*i*0.97;
+ $('riv').textContent=fx(i,1)+' : 1';
+ const zsA=75/(i-1), zrB=15*(i-1), odB=m*zrB+2*m*(1.25-0.3)+5;
+ const okT=i>=5.4-1e-9, okG=i<=6+1e-9, okQ=i<=10;
+ $('nl').innerHTML=`<rect x="${X(5.4)}" y="40" width="${X(6)-X(5.4)}" height="44" fill="var(--ok)" fill-opacity=".25"/>
+ <rect x="${X(1)}" y="40" width="${X(5.4)-X(1)}" height="44" fill="var(--bad)" fill-opacity=".08"/><rect x="${X(6)}" y="40" width="${X(12)-X(6)}" height="44" fill="var(--bad)" fill-opacity=".08"/>
+ <line x1="40" x2="600" y1="84" y2="84" stroke="var(--ink)"/>${[1,2,3,4,5,6,7,8,9,10,11,12].map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="84" y2="90" stroke="var(--ink)"/><text x="${X(v)}" y="106" text-anchor="middle" font-size="12" fill="var(--mute)">${v}</text>`).join('')}
+ <line x1="${X(5.4)}" x2="${X(5.4)}" y1="30" y2="84" stroke="var(--warm)" stroke-width="2"/><text x="${X(5.4)-4}" y="24" text-anchor="end" font-size="12" fill="var(--warm)">torque ≥ 5.4</text>
+ <line x1="${X(6)}" x2="${X(6)}" y1="30" y2="84" stroke="var(--acc)" stroke-width="2"/><text x="${X(6)+4}" y="24" font-size="12" fill="var(--acc)">geometry ≤ 6.0</text>
+ <line x1="${X(10)}" x2="${X(10)}" y1="30" y2="84" stroke="var(--mute)" stroke-width="2" stroke-dasharray="4 3"/><text x="${X(10)}" y="24" text-anchor="middle" font-size="12" fill="var(--mute)">QDD ≤ 10</text>
+ <path d="M${X(i)} 92 l-8 14 h16z" fill="var(--ink)"/><text x="${X(i)}" y="128" text-anchor="middle" font-size="13" font-weight="600" fill="var(--ink)">${fx(i,1)}:1</text>
+ <text x="40" y="146" font-size="12" fill="var(--mute)">gear ratio</text>`;
+ const ck=(ok,t,d)=>`<div class="ck"><i class="${ok?'y':'n'}">${ok?'✓':'✗'}</i><div><b>${t}</b><span class="why">${d}</span></div></div>`;
+ $('chk').innerHTML=ck(okT,`Torque: ${fx(tout,2)} N·m at the output`,`0.382 × ${fx(i,1)} × 0.97. Needs ≥ 2.0 N·m, so i ≥ 5.4.`)+
+  ck(okG,`Geometry: ${okG?'fits inside the Ø53 bell':'does not fit'}`,`Keeping the 75-tooth ring needs a ${fx(zsA,1)}-tooth sun (minimum healthy sun is 15). Keeping the 15-tooth sun needs a ring about Ø${fx(odB,0)} (bell is Ø53).`)+
+  ck(okQ,`Back-drivability: ${fx(i*i,0)} × rotor inertia`,`Reflected inertia grows with i². Above about 10:1 the joint stops being back-drivable.`)+
+  `<p style="margin-top:6px;font-weight:600;color:${okT&&okG&&okQ?'var(--ok)':'var(--bad)'}">${okT&&okG&&okQ?'Inside the window: valid ratio':'Outside the window'}</p>`;
+ const p1=Math.min(100,Math.max(0,(zsA)/30*100)), p2=Math.min(100,odB/80*100);
+ $('opt').innerHTML=`<div class="ob">Option A · keep 75-tooth ring → sun needs <b>${fx(zsA,1)} teeth</b><div class="tr"><i style="width:${p1}%;background:${zsA>=15-1e-9?'var(--ok)':'var(--bad)'}"></i><span class="lim" style="left:50%"></span></div><span class="why">mark = 15-tooth minimum (scale 0–30 teeth)</span></div>
+ <div class="ob">Option B · keep 15-tooth sun → ring OD <b>Ø${fx(odB,1)}</b><div class="tr"><i style="width:${p2}%;background:${odB<=53+1e-9?'var(--ok)':'var(--bad)'}"></i><span class="lim" style="left:${53/80*100}%"></span></div><span class="why">mark = Ø53 bell (scale 0–80 mm)</span></div>`;
+}
+$('ri').addEventListener('input',windowDraw); windowDraw();
+
+/* stages */
+const G=[['Efficiency',[['One stage',97,100,'≈ 97%'],['Two stages',92,100,'≈ 92%']],'Each mesh stage loses about 1–3%; lost efficiency also means more friction to push through when back-driving.'],
+ ['Reflected inertia',[['6:1',36,400,'36 ×'],['20:1',400,400,'400 ×']],'Inertia seen at the joint grows with the ratio squared; at 20:1 an impact cannot spin the motor back.'],
+ ['Backlash sources',[['One stage',1,2,'1 mesh stage'],['Two stages',2,2,'2 mesh stages']],'Each stage adds its own play; two stages roughly double the output backlash.']];
+$('sg').innerHTML=G.map(g=>`<div class="hc"><h3>${g[0]}</h3>${g[1].map(b=>`<div class="bar"><div style="display:flex;justify-content:space-between"><span>${b[0]}</span><b style="font-family:ui-monospace,monospace">${b[3]}</b></div><div class="tr"><i style="width:${b[1]/b[2]*100}%"></i></div></div>`).join('')}<p class="why">${g[2]}</p></div>`).join('');
+
+setMode('ring'); requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>

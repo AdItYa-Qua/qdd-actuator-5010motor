@@ -1,0 +1,6 @@
+cadquery-ocp>=7.7
+numpy
+matplotlib
+pillow
+reportlab>=4.0
+playwright

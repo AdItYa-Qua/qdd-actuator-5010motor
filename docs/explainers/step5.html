@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step 5: bearings and load path</title>
+<meta name="claude:search" content="An interactive visual explainer for step 5 of a quasi-direct-drive actuator design: bearing selection and load paths. Readers see a half cross-section of the actuator with every bearing marked, switch on animated arrows for the torque path, reaction path, external leg load and rotor support, and compare each bearing load against its catalogue rating. It reads like an engineering design notebook page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5f6470,#a3a7b8);--line:light-dark(#dcdee5,#2a2d40);--soft:light-dark(#f3f4f8,#161827);--acc:light-dark(#1d2bd8,#8f99ff);--warm:light-dark(#c2410c,#ff9a62);--ok:light-dark(#0f7a3d,#57d08a);--bad:light-dark(#b42318,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.mute{color:var(--mute)}.acc{color:var(--acc)}
+.f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;background:var(--soft);border-left:3px solid var(--acc);padding:12px 14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.f b{color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.why{font-size:14.5px;color:var(--mute)}
+.hero{padding:36px 0 48px}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:14px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.nav a{color:var(--ink);text-decoration:none;flex:none}.nav a:hover{color:var(--acc)}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:5}}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.on{color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tog{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+#sec{width:100%;height:auto;display:block;margin-top:8px}
+.pnote{background:var(--soft);border-radius:10px;padding:14px 16px;margin-top:10px;min-height:60px}
+@keyframes flow{to{stroke-dashoffset:-24}}
+.path{stroke-dasharray:10 6;animation:flow 1s linear infinite}
+@media (prefers-reduced-motion:reduce){.path{animation:none}}
+</style>
+<div class="wrap">
+  <nav class="nav scroll"><a href="#bearings">Bearings</a><a href="#planet">Planet bearing</a><a href="#output">Output bearing</a><a href="#rotor">Rotor bearings</a><a href="#small">Small parts</a></nav>
+  <div class="hero">
+    <p class="mute" style="margin-bottom:6px">QDD actuator · Step 5 of 8</p>
+    <h1>Leg loads bypass the gears: they go straight from the flange through one bearing into the housing</h1>
+    <p>This is the actuator cut in half along its axis (only the top half is drawn; the bottom is a mirror image). Bearings are outlined in red. Switch on a load path to see where each force travels.</p>
+    <div class="tog" id="tog"></div>
+    <svg id="sec" viewBox="0 0 1000 500" role="img" aria-label="Half cross-section of the actuator with bearings and selectable load-path arrows"></svg>
+    <div class="pnote" id="pnote"></div>
+  </div>
+</div>
+
+<style>
+.bc{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:8px;align-content:start}
+.card h3{font-family:Spectral,serif;font-weight:500;font-size:21px;margin:0}
+.card .sz{font-family:ui-monospace,monospace;font-size:14px;color:var(--acc)}
+.card svg{width:100%;max-width:170px;height:auto}
+.card a{color:var(--acc)}
+</style>
+<section id="bearings"><div class="wrap">
+  <h2>Four bearing positions, all standard deep-groove parts</h2>
+  <p>Deep-groove ball bearings are cheap, sealed, catalogue items with low friction, and low friction is part of what keeps the joint back-drivable. Each was picked to fit its space first, then checked for load.</p>
+  <div class="bc" id="bc"></div>
+</div></section>
+
+<style>
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center;margin-top:18px}
+.lb{display:grid;gap:14px}
+.lr{display:grid;gap:4px;font-size:14px}
+.lr .t{display:flex;justify-content:space-between}.lr .t b{font-family:ui-monospace,monospace}
+.tr{height:24px;background:var(--soft);border-radius:6px;position:relative;overflow:hidden}
+.tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--ok)}
+#pf,#mo{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}
+@media(max-width:860px){.g2{grid-template-columns:1fr}}
+</style>
+<section id="planet"><div class="wrap">
+  <h2>Each planet pin carries twice the tooth force; its bearings carry it with 3 × margin</h2>
+  <p>The sun pushes the planet one way at its inner tooth, and the ring pushes it the same way at its outer tooth. The pin in the middle has to hold both. The sideways (radial) parts of the two tooth forces point in opposite directions and cancel.</p>
+  <div class="g2">
+    <svg id="pf" viewBox="-170 -150 340 300" role="img" aria-label="Free body diagram of one planet with sun force, ring force and pin reaction"></svg>
+    <div>
+      <div class="f">F<sub>pin</sub> = 2 × F<sub>mesh</sub> = 2 × 35.4 = <b>70.7 N</b>  → 35.4 N per MR105
+peak with 1.5 shock: 53 N vs static rating 168 N → <b>s₀ = 3.2</b>
+10 A continuous: 11.8 N → L10 = (430 / 11.8)³ ≈ <b>48,000 million rev</b></div>
+      <p class="why">The life is far beyond any robot's service life, so the planet bearings were chosen to fit the 8 mm face and leave a 3 mm planet rim, not by load.</p>
+    </div>
+  </div>
+</div></section>
+
+<section id="output"><div class="wrap">
+  <h2>The output bearing is strong enough; its weak point is tilt</h2>
+  <p>The brief gives no external load, so Step 1 assumed a 200 N side load acting 30 mm in front of the bearing. That makes a 6 N·m tilting moment, which a single-row bearing resists with ball loads on opposite sides of its 36 mm pitch circle. Drag the load to see the static margin.</p>
+  <div class="g2">
+    <div>
+      <div class="ctl" style="display:grid;gap:4px">
+        <label for="fl" style="display:flex;justify-content:space-between;font-size:14px;font-weight:500">Side load on the flange <span id="flv" style="color:var(--acc);font-family:ui-monospace,monospace">200 N</span></label>
+        <input id="fl" type="range" min="0" max="1000" step="10" value="200">
+        <label for="dl" style="display:flex;justify-content:space-between;font-size:14px;font-weight:500">Distance in front of the bearing <span id="dlv" style="color:var(--acc);font-family:ui-monospace,monospace">30 mm</span></label>
+        <input id="dl" type="range" min="0" max="80" step="1" value="30">
+      </div>
+      <div class="f" id="of"></div>
+      <div class="lb"><div class="lr"><div class="t"><span>Equivalent load × 1.5 shock vs static rating 2.9 kN</span><b id="olv"></b></div><div class="tr"><i id="ol"></i></div></div></div>
+      <p class="why" style="margin-top:10px">Strength passes. Stiffness is the catch: one deep-groove bearing lets the carrier tilt inside its internal clearance. The wave spring preload reduces this; if real leg moments are larger, the upgrade is a thin crossed-roller bearing of the same bore.</p>
+    </div>
+    <svg id="mo" viewBox="0 0 420 300" role="img" aria-label="Output flange with a side load creating a tilting moment on the bearing"></svg>
+  </div>
+</div></section>
+
+<section id="rotor"><div class="wrap">
+  <h2>The rotor bearings carry almost no gear load; they hold the 0.5 mm air gap</h2>
+  <p>Three equally spaced planets push on the sun from three directions 120° apart, so the forces cancel and the sun floats. The two 686 bearings, 13.5 mm apart inside the stator hub, only have to keep the magnet bell concentric with the stator. That is a stiffness job, not a strength job: their 1.08 kN rating is barely used.</p>
+</div></section>
+
+<style>.sp{display:grid;gap:14px;margin-top:18px}.sp .lr .t span:first-child{font-weight:600}</style>
+<section id="small"><div class="wrap">
+  <h2>Dowels, pins and bolts are sized for assembly, not load</h2>
+  <p>Each small part in the load path, with its stress as a share of a typical allowable (bars use a log-like scale so tiny values still show).</p>
+  <div class="sp" id="sp"></div>
+  <p class="mute" style="margin-top:24px;font-size:14px">Bearing ratings: 686ZZ NSK via <a class="acc" href="https://uk.rs-online.com/web/p/ball-bearings/0644239">RS</a>; MR105/MF105 <a class="acc" href="https://www.nsk.com/sg-en/engineering/mf105zzmc3-apn.html">NSK</a> (430–475 N / 168 N); 61806 SKF/FAG via <a class="acc" href="https://uk.rs-online.com/web/p/ball-bearings/2076960">RS</a>.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id), fx=(v,d=1)=>Number(v).toFixed(d);
+/* cross-section: z (mm) → x px, r (mm) → y px. top half only */
+const X=z=>60+(z+6)*16.5, Y=r=>470-r*12.5;
+const poly=(pts,fill,stroke='var(--ink)',sw=1,op=1)=>`<path d="M${pts.map(([r,z])=>X(z).toFixed(1)+' '+Y(r).toFixed(1)).join('L')}Z" fill="${fill}" fill-opacity="${op}" stroke="${stroke}" stroke-width="${sw}"/>`;
+const rect=(r0,r1,z0,z1,fill,stroke='var(--ink)',sw=1,op=1)=>poly([[r0,z0],[r1,z0],[r1,z1],[r0,z1]],fill,stroke,sw,op);
+const AL='#c9ced8', ST='#8e95a3';
+let g='';
+g+=`<line x1="${X(-6)}" x2="${X(48)}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mute)" stroke-dasharray="12 4 3 4"/>`;
+g+=poly([[6,-3],[32,-3],[32,18],[30,18],[30,0],[6,0]],AL);
+g+=poly([[5,0.3],[26.5,0.3],[26.5,17],[25.6,17],[25.6,1.8],[5,1.8]],ST);
+g+=rect(25.2,25.6,3,15,'#d9434f');
+g+=rect(13,25,3.5,13.5,'#5b6270');
+g+=rect(17.5,23.5,1.8,15.2,'#c27a3a',0,0,.85);
+g+=poly([[6.5,2],[13,2],[13,14],[15,14],[15,18],[32,18],[32,32],[26,32],[26,22],[4,22],[4,21],[6.5,21]],AL);
+g+=poly([[0,-0.5],[5,-0.5],[5,2],[3,2],[3,22.5],[0,22.5]],'#e8862f');
+g+=rect(0,5.28,22.5,31,'#e8862f');
+g+=rect(21.72,26,22,31,'#7b61d6');
+g+=rect(4.08,8.5,23,31,'#1aa59a')+rect(18.5,22.92,23,31,'#1aa59a');
+g+=rect(11,16,22.6,35,'#d7dce4');
+g+=poly([[0,31.5],[20,31.5],[20,35],[15,35],[15,42],[0,42]],'#52c45f');
+g+=rect(0,17,42,46,'#7fe08a');
+g+=poly([[22,32],[32,32],[32,45],[18,45],[18,42.6],[21,42.6],[21,35],[22,35]],AL);
+g+=rect(25,27,23,30,'#e0c060');
+[[28.5,45,47.5],[28.5,-5.5,-3]].forEach(([r,z0,z1])=>g+=rect(r-2.75,r+2.75,z0,z1,'#30343c'));
+g+=rect(18.6,21,42,42.6,'#e0c060');
+const BR=[['brgA',3,6.5,2.5,7.5],['brgB',3,6.5,16,21],['pb1',8.5,11,23,27],['pb2',8.5,11,27,31],['pb3',16,18.5,23,27],['pb4',16,18.5,27,31],['out',15,21,35,42]];
+BR.forEach(b=>{g+=rect(b[1],b[2],b[3],b[4],'#ffffff','var(--bad)',2.5);g+=`<circle cx="${X((b[3]+b[4])/2)}" cy="${Y((b[1]+b[2])/2)}" r="${Math.min(b[2]-b[1],b[4]-b[3])*12.5*0.3}" fill="#8e95a3"/>`;});
+const lab=(t,z,r,anchor='middle',col='var(--ink)')=>`<text x="${X(z)}" y="${Y(r)}" text-anchor="${anchor}" font-size="14" fill="${col}" font-weight="600">${t}</text>`;
+g+=lab('rear cover',8,34.3)+lab('mid housing',25,34.3)+lab('front housing',40,34.3);
+g+=lab('686 × 2',11.5,-1.6,'middle','var(--bad)')+lab('MR105 × 2 per planet',27,-1.6,'middle','var(--bad)')+lab('61806',38.5,13.4,'middle','var(--bad)');
+g+=lab('stator',8.5,19.8,'middle','#fff')+lab('ring',26.5,23.4,'middle','#fff')+lab('sun',26.8,2,'middle','#fff')+lab('carrier',33.3,6,'middle','#14110f')+lab('flange',44,8,'middle','#14110f');
+g+=`<text x="${X(-5)}" y="${Y(0)-8}" font-size="13" fill="var(--mute)">axis</text>`;
+/* paths */
+const P={
+ torque:{c:'#e8862f',name:'Torque path',pts:[[3,26.8],[13.5,26.8],[13.5,33],[8,38],[8,46],[8,49.5]],note:'Motor → sun → 3 planets → pins → carrier → output flange. Three parallel paths share the load.'},
+ reaction:{c:'#7b61d6',name:'Reaction path',pts:[[13.5,27.5],[22,27.5],[26,27.5],[29,27.5],[29,19.5],[33.5,19.5]],note:'The ring is held, so it must pass 5 × the motor torque (1.91 N·m) into the housing: planets → ring → dowels and press fit → mid housing → robot frame.'},
+ leg:{c:'var(--bad)',name:'External leg load',pts:[[12,49.5],[12,44],[16,40],[19.5,38.5],[24,38.5],[28.5,38.5],[28.5,32],[28.5,20],[33.5,20]],note:'Flange → carrier hub → 61806 → front housing → 6 × M3 → mid housing → robot frame. It never touches the gear teeth, so leg loads cannot misalign the mesh.'},
+ rotor:{c:'var(--acc)',name:'Rotor support',pts:[[26,8],[26,1],[4,1],[4,5],[6.5,5],[6.5,11],[6.5,18.5],[4,18.5]],note:'Magnet bell → shaft → 686 pair → stator hub → mid housing. Keeps the air gap and the sun position independent of output loads.'}};
+g+=`<defs>${Object.entries(P).map(([k,p])=>`<marker id="m-${k}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="${p.c}"/></marker>`).join('')}</defs>`;
+g+=Object.entries(P).map(([k,p])=>`<polyline id="p-${k}" class="path" points="${p.pts.map(([r,z])=>X(z).toFixed(1)+','+Y(r).toFixed(1)).join(' ')}" fill="none" stroke="${p.c}" stroke-width="5" stroke-linejoin="round" marker-end="url(#m-${k})" style="display:none"/>`).join('');
+$('sec').innerHTML=g;
+let cur='leg';
+function show(k){cur=k;Object.keys(P).forEach(j=>{$('p-'+j).style.display=j===k?'':'none';const b=document.querySelector(`[data-p="${j}"]`);b.classList.toggle('on',j===k);b.style.background=j===k?P[j].c:'var(--bg)';b.style.borderColor=P[j].c;});$('pnote').innerHTML=`<b>${P[k].name}:</b> ${P[k].note}`;}
+$('tog').innerHTML=Object.entries(P).map(([k,p])=>`<button class="btn" data-p="${k}">${p.name}</button>`).join('');
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.p)));
+show('leg');
+
+/* bearing cards */
+const icon=(id,od,w)=>{const s=150/od;return `<svg viewBox="-80 -80 160 160"><circle r="${od/2*s}" fill="#d7dce4" stroke="var(--ink)"/><circle r="${(od/2-(od-id)/2*0.3)*s}" fill="var(--bg)"/><circle r="${(id/2+(od-id)/2*0.3)*s}" fill="#d7dce4" stroke="var(--ink)"/><circle r="${id/2*s}" fill="var(--bg)" stroke="var(--ink)"/>${[...Array(10)].map((_,i)=>{const a=i/10*2*Math.PI,pr=(id+od)/4*s;return `<circle cx="${pr*Math.cos(a)}" cy="${pr*Math.sin(a)}" r="${(od-id)/2*s*0.22}" fill="#8e95a3"/>`}).join('')}</svg>`;};
+const B=[['Rotor shaft · 2 off','686ZZ','6 × 13 × 5 mm',6,13,'1.08 kN dynamic · 0.44 kN static','Fits the Ø6 shaft inside the Ø26 stator hub. 13.5 mm apart to hold the air gap.'],
+ ['Inside each planet · 2 off','MR105ZZ','5 × 10 × 4 mm',5,10,'0.43 kN dynamic · 0.17 kN static','Two side by side fill the 8 mm face and leave a 3.07 mm planet rim (≈ 5 × module).'],
+ ['Output','61806','30 × 42 × 7 mm',30,42,'4.1–4.5 kN dynamic · 2.9–3.4 kN static','Big bore, only 6 mm of radial section: takes leg loads without widening the housing.'],
+ ['Output preload','Wave spring','Ø42',30,42,'—','Pushes the outer race axially to take out internal play, so the output wobbles less.']];
+$('bc').innerHTML=B.map(b=>`<div class="card">${b[1]==='Wave spring'?'<svg viewBox="-80 -80 160 160"><path d="'+[...Array(73)].map((_,i)=>{const a=i/72*2*Math.PI,r=60+6*Math.sin(6*a);return (i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1)}).join('')+'Z" fill="none" stroke="#c9a227" stroke-width="7"/></svg>':icon(b[3],b[4])}<span class="why">${b[0]}</span><h3>${b[1]}</h3><span class="sz">${b[2]}</span><span class="why">${b[5]}</span><p style="margin:0;font-size:14.5px">${b[6]}</p></div>`).join('');
+
+/* planet free body */
+{const S=6.5;let p=`<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>`;
+ p+=`<circle r="${9.42*S}" fill="#1aa59a" fill-opacity=".8"/><circle r="${5*S}" fill="var(--bg)"/><circle r="${2.5*S}" fill="#d7dce4" stroke="var(--ink)"/>`;
+ p+=`<line x1="${-9*S}" y1="0" x2="${-9*S}" y2="-70" stroke="#e8862f" stroke-width="5" marker-end="url(#fa)"/><text x="${-9*S-8}" y="-80" font-size="14" text-anchor="middle" fill="#e8862f" font-weight="600">sun 35.4 N</text>`;
+ p+=`<line x1="${9*S}" y1="0" x2="${9*S}" y2="-70" stroke="#7b61d6" stroke-width="5" marker-end="url(#fa)"/><text x="${9*S+8}" y="-80" font-size="14" text-anchor="middle" fill="#7b61d6" font-weight="600">ring 35.4 N</text>`;
+ p+=`<line x1="0" y1="0" x2="0" y2="120" stroke="#2f9e5b" stroke-width="6" marker-end="url(#fa)"/><text x="10" y="135" font-size="14" fill="#2f9e5b" font-weight="600">pin reaction 70.7 N</text>`;
+ p+=`<text x="${-9*S-30}" y="80" text-anchor="middle" font-size="12" fill="var(--mute)">sun side</text><text x="${9*S+30}" y="80" text-anchor="middle" font-size="12" fill="var(--mute)">ring side</text>`;
+ $('pf').innerHTML=p;}
+
+/* output moment */
+function om(){const F=+$('fl').value,d=+$('dl').value,M=F*d/1000,Feq=F+2*M/0.036,s0=2900/(Feq*1.5);
+ $('flv').textContent=F+' N';$('dlv').textContent=d+' mm';
+ $('of').innerHTML=`M = ${F} N × ${d} mm = <b>${fx(M)} N·m</b>\nF<sub>eq</sub> ≈ F + 2M / d<sub>m</sub> = ${F} + 2 × ${fx(M)} / 0.036 = <b>${fx(Feq,0)} N</b>\ns₀ = 2,900 / (${fx(Feq,0)} × 1.5) = <b>${isFinite(s0)?fx(s0):'—'}</b> ${s0>=2?'✓':s0>=1?'(marginal)':'✗'}`;
+ const pct=Math.min(100,Feq*1.5/2900*100);$('ol').style.width=pct+'%';$('ol').style.background=s0>=2?'var(--ok)':s0>=1?'var(--warm)':'var(--bad)';$('olv').textContent=fx(Feq*1.5,0)+' / 2900 N';
+ const bx=150,by=150,L=Math.max(10,F/1000*110),dx=d*2.2;
+ $('mo').innerHTML=`<rect x="${bx-60}" y="${by-90}" width="40" height="180" fill="#c9ced8" stroke="var(--ink)"/><rect x="${bx-20}" y="${by-60}" width="22" height="120" fill="#fff" stroke="var(--bad)" stroke-width="2.5"/><text x="${bx-10}" y="${by-68}" text-anchor="middle" font-size="13" fill="var(--bad)" font-weight="600">61806</text>
+ <rect x="${bx+2}" y="${by-45}" width="${30+dx}" height="90" fill="#7fe08a" stroke="var(--ink)"/><line x1="40" x2="400" y1="${by}" y2="${by}" stroke="var(--mute)" stroke-dasharray="10 4"/>
+ <line x1="${bx+2+30+dx}" y1="${by-45-L}" x2="${bx+2+30+dx}" y2="${by-49}" stroke="var(--bad)" stroke-width="5" marker-end="url(#fa2)"/><defs><marker id="fa2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--bad)"/></marker></defs>
+ <text x="${bx+2+30+dx}" y="${by-55-L}" text-anchor="middle" font-size="13" fill="var(--bad)" font-weight="600">${F} N</text><text x="${bx+16+dx/2}" y="${by+70}" text-anchor="middle" font-size="13" fill="var(--ink)">flange · ${d} mm lever</text><text x="${bx-40}" y="${by+110}" text-anchor="middle" font-size="13" fill="var(--mute)">housing</text>`;}
+['fl','dl'].forEach(i=>$(i).addEventListener('input',om)); om();
+
+/* small parts */
+const SP=[['Ring dowels, 3 × Ø3','1.91 N·m at r 26 mm → 24.5 N each',3.5,200,'shear 3.5 MPa vs ≈ 200 MPa'],['Planet pins, Ø5','70.7 N each',3.6,200,'shear 3.6 MPa vs ≈ 200 MPa (bending in Step 7)'],['Front bolts, 6 × M3','6 N·m on r 28.5 mm → ≈ 70 N worst bolt',70,2900,'70 N vs ≈ 2,900 N proof load (class 8.8)']];
+$('sp').innerHTML=SP.map(s=>`<div class="lr"><div class="t"><span>${s[0]}</span><b>${s[4]}</b></div><div class="tr"><i style="width:${Math.max(2,Math.sqrt(s[2]/s[3])*100)}%"></i></div><span class="why">${s[1]}</span></div>`).join('');
+}
+</script>
+</body>
+</html>

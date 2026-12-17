@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step 1: what the actuator must do</title>
+<meta name="claude:search" content="An interactive visual explainer for step 1 of a quasi-direct-drive actuator design: it decodes the design brief, shows the 5010 motor with its dimensions, and turns motor KV into torque with live sliders. Readers drag current and KV to see torque, copper heat and temperature rise, then see the design targets and assumptions drawn as bars and diagrams. It reads like an engineering design notebook page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5f6470,#a3a7b8);--line:light-dark(#dcdee5,#2a2d40);--soft:light-dark(#f3f4f8,#161827);--acc:light-dark(#1d2bd8,#8f99ff);--warm:light-dark(#c2410c,#ff9a62);--ok:light-dark(#0f7a3d,#57d08a);--bad:light-dark(#b42318,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.mute{color:var(--mute)}.acc{color:var(--acc)}
+.f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;background:var(--soft);border-left:3px solid var(--acc);padding:12px 14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.f b{color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:40px 0 56px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:center}
+.kfig{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.kfig div{border-top:3px solid var(--acc);padding-top:8px}
+.kfig b{display:block;font-family:Spectral,serif;font-size:30px;font-weight:600;line-height:1.1}
+.kfig span{font-size:13px;color:var(--mute)}
+#motor{width:100%;height:auto}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:14px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.nav a{color:var(--ink);text-decoration:none;flex:none}.nav a:hover{color:var(--acc)}
+@media(max-width:860px){.hgrid{grid-template-columns:1fr}}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:5}}
+</style>
+<div class="wrap">
+  <nav class="nav scroll"><a href="#brief">Decode the brief</a><a href="#motor-data">Motor data</a><a href="#torque">KV → torque</a><a href="#heat">Continuous current</a><a href="#targets">Design targets</a><a href="#assume">Assumptions</a><a href="#map">Where it's answered</a></nav>
+  <div class="hero hgrid">
+    <div>
+      <p class="mute" style="margin-bottom:6px">QDD actuator · Step 1 of 8</p>
+      <h1>A 750 KV 5010 must become a joint that gives 2.2 N·m and still lets you push it back</h1>
+      <p>Step 1 turns the brief into numbers. Everything later (ratio, gears, bearings, housing) is checked against the targets set on this page.</p>
+      <div class="kfig">
+        <div><b>0.0127</b><span>N·m per amp (K<sub>t</sub>)</span></div>
+        <div><b>2.2 N·m</b><span>peak output target</span></div>
+        <div><b>Ø64 × 55</b><span>envelope, mm</span></div>
+      </div>
+    </div>
+    <svg id="motor" viewBox="0 0 580 380" role="img" aria-label="5010 motor drawn front and side with its dimensions inside the actuator envelope"></svg>
+  </div>
+</div>
+
+<style>
+.flow{display:grid;gap:14px;margin-top:20px}
+.row{display:grid;grid-template-columns:minmax(0,.8fr) 34px minmax(0,1.1fr) minmax(0,1.3fr);gap:14px;align-items:center;padding:16px;background:var(--soft);border-radius:10px}
+.q{font-family:Spectral,serif;font-size:21px}
+.arr{font-size:24px;color:var(--acc);text-align:center}
+.req{font-weight:600}
+.why{font-size:14.5px;color:var(--mute)}
+@media(max-width:760px){.row{grid-template-columns:1fr}.arr{transform:rotate(90deg);text-align:left}}
+</style>
+<section id="brief"><div class="wrap">
+  <h2>Each phrase in the brief becomes a hard requirement</h2>
+  <p>Read the brief as a list of constraints. The left column is the brief's word, the middle is what it forces in the design, the right is why.</p>
+  <div class="flow" id="flow"></div>
+</div></section>
+
+<style>
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.card b{display:block;font-family:Spectral,serif;font-size:26px;font-weight:600}
+.card .u{font-size:13px;color:var(--mute)}
+.card .use{font-size:14px;margin-top:8px}
+.card a{color:var(--acc)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--soft);margin-top:8px}
+</style>
+<section id="motor-data"><div class="wrap">
+  <h2>Six facts about the motor are confirmed; one is deliberately thrown away</h2>
+  <p>These come from the motor's own drawing and label, cross-checked with seller listings. The original Ø4 shaft is not used: a custom Ø6 shaft replaces it so the sun gear can be cut directly on it.</p>
+  <div class="mgrid" id="mcards"></div>
+</div></section>
+
+<style>
+.tgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px;align-items:start;margin-top:18px}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.ctl label span{color:var(--acc);font-family:ui-monospace,monospace}
+.bars{display:grid;gap:16px}
+.bar{display:grid;gap:4px}
+.bar .lab{display:flex;justify-content:space-between;font-size:14px}
+.bar .lab b{font-family:ui-monospace,monospace}
+.track{height:26px;background:var(--soft);border-radius:6px;overflow:hidden;position:relative}
+.fill{height:100%;background:var(--acc);border-radius:6px;transition:width .25s}
+.fill.w{background:var(--warm)}
+.mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.mark i{position:absolute;top:-20px;left:4px;font-size:12px;font-style:normal;white-space:nowrap;color:var(--mute)}
+@media(max-width:860px){.tgrid{grid-template-columns:1fr}}
+</style>
+<section id="torque"><div class="wrap">
+  <h2>KV tells you torque per amp: higher KV means weaker torque</h2>
+  <p>KV is speed per volt. Flip it and convert rpm to rad/s and you get torque per amp. That is why a 750 KV motor gives about half the torque of a 360 KV one at the same current.</p>
+  <div class="tgrid">
+    <div class="ctl">
+      <label for="kv">Motor KV <span id="kvv">750 rpm/V</span></label>
+      <input id="kv" type="range" min="300" max="1000" step="10" value="750">
+      <label for="cur">Current <span id="curv">30 A</span></label>
+      <input id="cur" type="range" min="0" max="40" step="1" value="30">
+      <div class="f" id="kf"></div>
+      <p class="why">Why 30 A as the peak: it is 75% of the 40 A rating, leaving margin for driver and supply limits. It is used only in short bursts.</p>
+    </div>
+    <div class="bars">
+      <div class="bar"><div class="lab"><span>Motor torque</span><b id="tm"></b></div><div class="track"><div class="fill" id="tmf"></div></div></div>
+      <div class="bar"><div class="lab"><span>Output torque after 6:1 (η 0.97)</span><b id="to"></b></div><div class="track"><div class="fill" id="tof"></div><div class="mark" id="tgt" style="left:66.7%"><i>target 2.0</i></div></div></div>
+      <p class="why">Bar scale: 0 to 3 N·m for output, 0 to 0.5 N·m for the motor. The 6:1 ratio is chosen in Step 2; it is used here only to show what the motor torque becomes at the joint.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.hgrid2{display:grid;grid-template-columns:minmax(0,1fr) 160px minmax(0,1fr);gap:30px;align-items:center;margin-top:18px}
+#therm{width:100%;max-width:160px;height:auto;justify-self:center}
+.verdict{font-weight:600;font-size:18px;margin-top:8px}
+@media(max-width:860px){.hgrid2{grid-template-columns:1fr}}
+</style>
+<section id="heat"><div class="wrap">
+  <h2>Heat, not the 40 A rating, decides the continuous current: 10 A</h2>
+  <p>Drone ratings assume a propeller blowing air through the motor. Closed inside an actuator there is no airflow, so the copper loss has to leave by conduction. Drag the current and watch the winding temperature rise.</p>
+  <div class="hgrid2">
+    <div class="ctl">
+      <label for="ic">Continuous current <span id="icv">10 A</span></label>
+      <input id="ic" type="range" min="0" max="30" step="1" value="10">
+      <label for="rl">Winding resistance, line to line <span id="rlv">0.10 Ω</span></label>
+      <input id="rl" type="range" min="0.05" max="0.25" step="0.01" value="0.10">
+      <label for="rt">Housing thermal resistance <span id="rtv">2.5 K/W</span></label>
+      <input id="rt" type="range" min="1" max="5" step="0.1" value="2.5">
+      <p class="why">Resistance and thermal resistance are estimates (similar 5010 windings; a small finned aluminium housing). Measure the winding resistance to firm this up.</p>
+    </div>
+    <svg id="therm" viewBox="0 0 160 340" role="img" aria-label="Thermometer showing winding temperature"></svg>
+    <div>
+      <div class="f" id="hf"></div>
+      <div class="verdict" id="hv"></div>
+      <p class="why">Limit used: winding at most about 100 °C (40 °C ambient + 60 K rise), well under the 140 °C insulation rating, to leave margin for the estimates.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.tg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;margin-top:18px}
+.tg .card h3{font-family:Spectral,serif;font-size:21px;font-weight:500}
+.tg svg{width:100%;height:auto;margin:6px 0}
+.mini{display:grid;gap:8px;margin:8px 0}
+.card .lab b{display:inline;font:600 14px ui-monospace,Menlo,monospace}
+</style>
+<section id="targets"><div class="wrap">
+  <h2>Six targets every later step must meet</h2>
+  <p>Each target is a number with a reason. Later steps are judged against these, so a reviewer can trace every design choice back to this page.</p>
+  <div class="tg" id="tg"></div>
+</div></section>
+
+<style>
+.alist{display:grid;gap:10px;margin-top:18px}
+.ar{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.7fr) minmax(0,1.4fr) 110px;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.ar .n{font-weight:600}.ar .v{font-family:ui-monospace,monospace;font-size:14px}
+.imp{font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px;text-align:center}
+.imp.h{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.imp.m{background:color-mix(in srgb,var(--warm) 16%,transparent);color:var(--warm)}
+.imp.l{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+@media(max-width:760px){.ar{grid-template-columns:1fr}}
+</style>
+<section id="assume"><div class="wrap">
+  <h2>Nine assumptions, ranked by how much damage they do if wrong</h2>
+  <p>Stating assumptions is what makes the numbers defensible. The badge shows how far an error would ripple through the design.</p>
+  <div class="alist" id="al"></div>
+</div></section>
+
+<style>
+.map{display:grid;gap:10px;margin-top:18px}
+.mr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr);gap:14px;align-items:center}
+.steps{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.steps i{height:28px;border-radius:5px;background:var(--soft);font-style:normal;font-size:12px;display:grid;place-items:center;color:var(--mute)}
+.steps i.on{background:var(--acc);color:#fff}
+@media(max-width:600px){.mr{grid-template-columns:1fr}}
+</style>
+<section id="map"><div class="wrap">
+  <h2>Every item in the brief has a home in steps 2 to 7</h2>
+  <p>A filled square marks the step that answers that brief item. Step 1 (this page) feeds all of them; Step 8 collects them on one sheet.</p>
+  <div class="map" id="mp"></div>
+  <p class="mute" style="margin-top:24px;font-size:14px">Sources for motor data: product drawing and label; <a class="acc" href="https://www.fabtolab.com/brushless-motor-high-torque-750kv">Fabtolab listing</a>; <a class="acc" href="https://kitsguru.com/products/5010-750kv-high-torque-brushless-motor-for-drone">Kitsguru listing</a>; resistance estimated from <a class="acc" href="https://rctimer.com/-p0132.html">RCTimer 5010 windings</a>.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id), fx=(v,d=2)=>Number(v).toFixed(d);
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+/* hero drawing: front view + side view inside the Ø64 × 55 envelope, scale 3.2 px/mm */
+function drawMotor(){
+  const s=4.0, cx=160, cy=185, acc='var(--acc)', ink='var(--ink)', mute='var(--mute)', warm='var(--warm)';
+  let g='';
+  g+=`<circle cx="${cx}" cy="${cy}" r="${32*s}" fill="none" stroke="${mute}" stroke-dasharray="6 5"/>`;
+  g+=`<circle cx="${cx}" cy="${cy}" r="${26.5*s}" fill="var(--soft)" stroke="${ink}" stroke-width="1.5"/>`;
+  for(let i=0;i<14;i++){const a=i/14*2*Math.PI, a1=a+0.38, r0=25.3*s, r1=26.3*s;
+    g+=`<path d="M${cx+r0*Math.cos(a)} ${cy+r0*Math.sin(a)} A${r0} ${r0} 0 0 1 ${cx+r0*Math.cos(a1)} ${cy+r0*Math.sin(a1)} L${cx+r1*Math.cos(a1)} ${cy+r1*Math.sin(a1)} A${r1} ${r1} 0 0 0 ${cx+r1*Math.cos(a)} ${cy+r1*Math.sin(a)}Z" fill="${i%2?warm:acc}" opacity=".85"/>`;}
+  for(let i=0;i<12;i++){const a=i*30;
+    g+=`<g transform="rotate(${a} ${cx} ${cy})"><rect x="${cx+17*s}" y="${cy-1.6*s}" width="${6.6*s}" height="${3.2*s}" fill="${mute}"/><rect x="${cx+23.4*s}" y="${cy-3.6*s}" width="${1.6*s}" height="${7.2*s}" fill="${mute}"/></g>`;}
+  g+=`<circle cx="${cx}" cy="${cy}" r="${17*s}" fill="${mute}"/><circle cx="${cx}" cy="${cy}" r="${13*s}" fill="var(--bg)" stroke="${mute}"/><circle cx="${cx}" cy="${cy}" r="${3*s}" fill="${ink}"/>`;
+  g+=`<text x="${cx}" y="${cy-32*s-12}" text-anchor="middle" font-size="14" fill="${mute}">envelope Ø64</text>`;
+  g+=`<text x="${cx}" y="${cy+32*s+24}" text-anchor="middle" font-size="14" fill="${ink}">stator Ø50 · 12 teeth · bell Ø53 · 14 magnets</text>`;
+  g+=`<text x="${cx}" y="${cy-6*s}" text-anchor="middle" font-size="13" fill="${ink}">bore ≈ Ø26</text>`;
+  g+=`<text x="${cx}" y="${cy+3*s+16}" text-anchor="middle" font-size="13" fill="${ink}">Ø6 shaft</text>`;
+  /* side view, true scale 2.8 px/mm */
+  const k=2.8, x0=380, w=55*k, h=64*k, y0=cy-h/2;
+  g+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" fill="none" stroke="${mute}" stroke-dasharray="6 5" rx="4"/>`;
+  const mx=x0+4, mw=17*k, bh=53*k;
+  g+=`<rect x="${mx}" y="${cy-bh/2}" width="${mw}" height="${bh}" fill="var(--soft)" stroke="${ink}" stroke-width="1.5" rx="3"/>`;
+  g+=`<rect x="${mx+3.5*k}" y="${cy-25*k}" width="${10*k}" height="${50*k}" fill="${mute}"/>`;
+  const gx=mx+mw+3*k, gw=24*k;
+  g+=`<rect x="${gx}" y="${cy-26*k}" width="${gw}" height="${52*k}" fill="none" stroke="${acc}" stroke-width="2" rx="3"/>`;
+  g+=`<line x1="${x0-12}" x2="${x0+w+12}" y1="${cy}" y2="${cy}" stroke="${ink}" stroke-width="${3*k}" opacity=".8"/>`;
+  g+=`<text x="${mx+mw/2}" y="${y0-12}" text-anchor="middle" font-size="14" fill="${ink}">motor</text>`;
+  g+=`<text x="${gx+gw/2}" y="${y0-12}" text-anchor="middle" font-size="14" fill="${acc}">gearbox</text>`;
+  g+=`<text x="${mx+mw/2}" y="${y0+h+22}" text-anchor="middle" font-size="13" fill="${ink}">10 mm stack</text>`;
+  g+=`<text x="${x0+w/2}" y="${y0+h+42}" text-anchor="middle" font-size="13" fill="${mute}">side view · length ≤ 55</text>`;
+  $('motor').innerHTML=g;
+}
+drawMotor();
+
+/* brief → requirements */
+const brief=[
+ ['"Quasi-Direct Drive"','One low gear ratio, 4–10:1, efficient and back-drivable','Motor current must still measure joint force, and reflected inertia grows with the ratio squared.'],
+ ['"5010 stator motor"','Frameless: our own shaft, rotor and housing around the stator','The sun gear can be cut on the rotor shaft: no coupling, shorter stack, fewer parts.'],
+ ['"Integrated planetary"','Motor and gearbox share one housing and one axis','A planetary is coaxial, so the output stays on the motor axis.'],
+ ['"Compact"','Gearbox no wider than the motor; Ø ≤ 65, length ≤ 55 mm','The motor already sets the diameter; the gearbox must not add to it.'],
+ ['".3mf + calculations"','Tolerances and fits written in the document','A .3mf mesh carries shape only, no tolerances.']];
+$('flow').innerHTML=brief.map(b=>`<div class="row"><div class="q">${b[0]}</div><div class="arr">→</div><div class="req">${b[1]}</div><div class="why">${b[2]}</div></div>`).join('');
+
+/* motor cards */
+const mc=[['50 × 10','mm stator','Sets rotor and housing size','drawing'],['12N14P','slots / poles','14 magnets in the rotor','seller'],['750','rpm per volt (KV)','Gives the torque constant','label'],['Ø53','mm rotor bell ±0.3','Housing bore ≥ Ø55, 1 mm gap','drawing'],['40 A','maximum current','Design peak 30 A (75%)','seller'],['≈100 g','motor mass (80–112 by seller)','Mass budget','seller'],['Ø4 → Ø6','shaft, replaced','Custom shaft carries the sun gear','decision']];
+$('mcards').innerHTML=mc.map(c=>`<div class="card"><b>${c[0]}</b><span class="u">${c[1]}</span><div class="use">${c[2]}</div><span class="tag">${c[3]}</span></div>`).join('');
+
+/* KV → torque */
+function torque(){
+  const kv=+$('kv').value, I=+$('cur').value, kt=60/(2*Math.PI*kv), tm=kt*I, to=tm*6*0.97;
+  $('kvv').textContent=kv+' rpm/V'; $('curv').textContent=I+' A';
+  $('kf').innerHTML=`K<sub>t</sub> = 60 / (2π × ${kv}) = <b>${fx(kt,4)} N·m/A</b>\nT<sub>motor</sub> = ${fx(kt,4)} × ${I} A = <b>${fx(tm,3)} N·m</b>\nT<sub>out</sub> = ${fx(tm,3)} × 6 × 0.97 = <b>${fx(to,2)} N·m</b>`;
+  $('tm').textContent=fx(tm,3)+' N·m'; $('to').textContent=fx(to,2)+' N·m';
+  $('tmf').style.width=Math.min(100,tm/0.5*100)+'%'; $('tof').style.width=Math.min(100,to/3*100)+'%';
+  $('tof').classList.toggle('w',to<2);
+}
+['kv','cur'].forEach(i=>$(i).addEventListener('input',torque)); torque();
+
+/* thermal */
+function heat(){
+  const I=+$('ic').value, R=+$('rl').value, Rt=+$('rt').value, P=1.5*I*I*R/2, dT=P*Rt, T=40+dT;
+  $('icv').textContent=I+' A'; $('rlv').textContent=fx(R)+' Ω'; $('rtv').textContent=fx(Rt,1)+' K/W';
+  $('hf').innerHTML=`P<sub>cu</sub> = 1.5 × ${I}² × ${fx(R/2,3)} Ω = <b>${fx(P,1)} W</b>\nΔT = ${fx(P,1)} W × ${fx(Rt,1)} K/W = <b>${fx(dT,0)} K</b>\nWinding ≈ 40 °C + ${fx(dT,0)} = <b>${fx(T,0)} °C</b>`;
+  const ok=dT<=60, v=$('hv'); v.textContent=ok?'Safe for continuous running':'Too hot for continuous running: a short burst only'; v.style.color=ok?'var(--ok)':'var(--bad)';
+  const top=30, bot=270, frac=Math.min(1,Math.max(0,(T-20)/(160-20))), y=bot-(bot-top)*frac, col=T<=100?'var(--ok)':T<=140?'var(--warm)':'var(--bad)';
+  const yl=bot-(bot-top)*((100-20)/140), yr=bot-(bot-top)*((140-20)/140);
+  $('therm').innerHTML=`<rect x="62" y="${top-10}" width="36" height="${bot-top+20}" rx="18" fill="var(--soft)" stroke="var(--line)"/><circle cx="80" cy="${bot+28}" r="30" fill="${col}"/><rect x="70" y="${y}" width="20" height="${bot-y+20}" fill="${col}"/>
+  <line x1="100" x2="122" y1="${yl}" y2="${yl}" stroke="var(--ink)"/><text x="124" y="${yl+4}" font-size="12" fill="var(--ink)">100 °C</text>
+  <line x1="100" x2="122" y1="${yr}" y2="${yr}" stroke="var(--bad)"/><text x="124" y="${yr+4}" font-size="12" fill="var(--bad)">140</text>
+  <text x="56" y="${y+4}" text-anchor="end" font-size="13" font-weight="600" fill="var(--ink)">${fx(T,0)}°</text>`;
+}
+['ic','rl','rt'].forEach(i=>$(i).addEventListener('input',heat)); heat();
+
+/* targets */
+const pct=(v,m)=>Math.min(100,v/m*100);
+const barRow=(lab,val,max,txt,tgt,tl)=>`<div class="bar"><div class="lab"><span>${lab}</span><b>${txt}</b></div><div class="track"><div class="fill" style="width:${pct(val,max)}%"></div>${tgt!=null?`<div class="mark" style="left:${pct(tgt,max)}%"><i>${tl}</i></div>`:''}</div></div>`;
+const T=[
+ ['Gear ratio: single stage, 4–10:1',`<svg viewBox="0 0 300 70"><rect x="10" y="28" width="280" height="14" rx="7" fill="var(--soft)"/><rect x="${10+280*3/29}" y="28" width="${280*6/29}" height="14" rx="7" fill="var(--acc)" opacity=".3"/><circle cx="${10+280*5/29}" cy="35" r="7" fill="var(--acc)"/><text x="${10+280*5/29}" y="20" text-anchor="middle" font-size="12" fill="var(--ink)">6:1 (Step 2)</text><text x="10" y="62" font-size="11" fill="var(--mute)">1:1</text><text x="290" y="62" text-anchor="end" font-size="11" fill="var(--mute)">30:1</text><text x="${10+280*6.5/29}" y="62" text-anchor="middle" font-size="11" fill="var(--acc)">QDD band</text></svg>`,'The QDD range: enough torque gain, still back-drivable. The exact ratio is chosen in Step 2.'],
+ ['Output torque',`<div class="mini">${barRow('Peak (30 A)',2.22,3,'2.22 N·m',2.0,'≥ 2.0')}${barRow('Continuous (10 A)',0.74,3,'0.74 N·m',0.7,'≥ 0.7')}</div>`,'0.382 × 6 × 0.97 = 2.22 and 0.127 × 6 × 0.97 = 0.74.'],
+ ['Envelope Ø ≤ 65, length ≤ 55 mm',`<svg viewBox="0 0 300 120"><circle cx="70" cy="60" r="${32*1.7}" fill="none" stroke="var(--mute)" stroke-dasharray="5 4"/><circle cx="70" cy="60" r="${26.5*1.7}" fill="var(--soft)" stroke="var(--ink)"/><text x="70" y="64" text-anchor="middle" font-size="12" fill="var(--ink)">bell Ø53</text><text x="150" y="40" font-size="12" fill="var(--mute)">housing Ø64</text><text x="150" y="60" font-size="12" fill="var(--ink)">1 mm gap + walls</text><text x="150" y="80" font-size="12" fill="var(--acc)">gearbox must fit inside</text></svg>`,'The bell is Ø53; the housing adds a 1 mm gap plus walls. The gearbox must sit inside this diameter to count as compact.'],
+ ['Backlash ≤ 0.2° at the output',`<svg viewBox="0 0 300 110"><circle cx="30" cy="80" r="6" fill="var(--ink)"/><line x1="30" y1="80" x2="270" y2="80" stroke="var(--ink)" stroke-width="4"/><line x1="30" y1="80" x2="270" y2="66" stroke="var(--acc)" stroke-width="2" stroke-dasharray="4 3"/><text x="150" y="104" text-anchor="middle" font-size="12" fill="var(--mute)">100 mm link</text><text x="275" y="72" font-size="12" fill="var(--acc)">0.35 mm</text><text x="80" y="60" font-size="12" fill="var(--acc)">0.2° (exaggerated)</text></svg>`,'0.2° on a 100 mm link is 100 × tan 0.2° = 0.35 mm of tip play: small enough for precise foot placement.'],
+ ['Efficiency ≥ 95%',`<div class="mini">${barRow('One planetary stage',97,100,'≈ 97%',95,'95')}${barRow('Two stages',92,100,'≈ 92%',95,'95')}</div>`,'Each mesh stage loses about 1–3%. Low friction is also what lets the joint be pushed back by hand.'],
+ ['Mass ≤ 550 g',`<div class="mini">${barRow('Mass budget',550,700,'550 g',null,'')}${barRow('Peak torque density',4.0,6,'≥ 4.0 N·m/kg',null,'')}</div>`,'2.2 N·m ÷ 0.55 kg = 4.0 N·m/kg. Checked with CAD mass properties in Step 7.']];
+$('tg').innerHTML=T.map(t=>`<div class="card"><h3>${t[0]}</h3>${t[1]}<p class="why" style="margin:6px 0 0">${t[2]}</p></div>`).join('');
+
+/* assumptions */
+const A=[
+ ['Torque constant','0.0127 N·m/A','From KV 750; real motors vary ±10%. All torques scale with it.','h','High'],
+ ['Peak current','30 A','Below the 40 A rating. More current means rechecking gear strength (Step 4).','h','High'],
+ ['Stator bore','Ø26 mm','Not published; measure. Sets the hub and shaft sizes (Step 6).','h','High'],
+ ['External load on the output','200 N at 30 mm','The brief gives none; typical small leg link. Sizes the output bearing (Step 5).','m','Medium'],
+ ['Gear material','20MnCr5, 300 MPa','Conservative allowable for case-hardened steel. Changes the gear safety factor.','m','Medium'],
+ ['Continuous current','10 A','Thermal estimate. Changes continuous torque only.','m','Medium'],
+ ['Gear efficiency','0.97','Typical single spur planetary stage. Output torque ±3%.','l','Low'],
+ ['Winding resistance','≈ 0.1 Ω line to line','Similar 5010 windings. Thermal limit only.','l','Low'],
+ ['Ambient temperature','25–40 °C','Indoor robot. Thermal margin only.','l','Low']];
+$('al').innerHTML=A.map(a=>`<div class="ar"><div class="n">${a[0]}</div><div class="v">${a[1]}</div><div class="why">${a[2]}</div><span class="imp ${a[3]}">${a[4]} impact</span></div>`).join('');
+
+/* traceability */
+const M=[['Target ratio, module, tooth counts, planets',[2,3]],['Gear strength',[4]],['Bearing selection and load path',[5]],['Housing, shaft and carrier; assembly and manufacture',[6]],['Backlash, stiffness, weight, heat',[7]],['Everything on one sheet',[8]]];
+$('mp').innerHTML=`<div class="mr"><div></div><div class="steps">${[1,2,3,4,5,6,7,8].map(n=>`<i style="background:none">Step ${n}</i>`).join('')}</div></div>`+M.map(m=>`<div class="mr"><div>${m[0]}</div><div class="steps">${[1,2,3,4,5,6,7,8].map(n=>`<i class="${m[1].includes(n)?'on':''}">${m[1].includes(n)?'✓':''}</i>`).join('')}</div></div>`).join('');
+}
+</script>
+</body>
+</html>

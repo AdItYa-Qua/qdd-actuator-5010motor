@@ -1,0 +1,37 @@
+<!doctype html><html><body style="margin:0;background:#fff">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const q=new URLSearchParams(location.search); const view=q.get('view'); const W=+q.get('w')||1600, H=+q.get('h')||1100;
+const C=n=>{const m=[['01_','#c3cad6'],['02_','#aeb7c6'],['03_','#d3d9e2'],['04_','#e08a2c'],['05_','#5d6470'],['06_','#2f9a5c'],['07_','#2f6fde'],['08_','#8b55cc'],['09_','#d1a323'],['10_','#f0b35a'],
+['B01','#8a8f98'],['B02','#c27a3a'],['B03','#c43c3c'],['B04','#9aa6b2'],['B05','#9aa6b2'],['B06','#9aa6b2'],['B07','#e2b93b'],['B08','#7d848c'],['B09','#7d848c'],['B10','#2b2f36'],['B11','#2b2f36'],['B12','#2b2f36']];
+ for(const [k,c] of m) if(n.startsWith(k)) return c; return '#999';};
+const file={iso:'quarter',explode:'full',section:'half',gears:'full'}[view];
+const data=await (await fetch('mesh_'+file+'.json')).json();
+const scene=new THREE.Scene(); scene.background=new THREE.Color('#ffffff');
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(W,H); r.setPixelRatio(1); document.body.appendChild(r.domElement);
+const ex={'01_':0,'B01':-6,'B02':-6,'B04':0,'02_':-45,'05_':-28,'B03':-28,'04_':-14,'10_':12,'B11':-60,'06_':28,'B09':22,'07_':48,'B05':48,'B08':58,'08_':70,'B06':86,'B07':80,'03_':100,'B10':118,'09_':132,'B12':145};
+const gearOnly=['04_','06_','07_','B05','B08'];
+for(const [n,p,i] of data){
+  if(view==='gears' && !gearOnly.some(k=>n.startsWith(k))) continue;
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.setIndex(i); g.computeVertexNormals();
+  const mat=new THREE.MeshStandardMaterial({color:C(n),metalness:0.15,roughness:0.55,side:THREE.DoubleSide,flatShading:false});
+  const m=new THREE.Mesh(g,mat);
+  if(view==='explode'){ for(const k in ex) if(n.startsWith(k)){ m.position.z=ex[k]; break; } }
+  if(view==='gears' && n.startsWith('04_')) {}
+  scene.add(m);
+  const e=new THREE.LineSegments(new THREE.EdgesGeometry(g,35),new THREE.LineBasicMaterial({color:'#20242b',transparent:true,opacity:0.35})); e.position.copy(m.position); scene.add(e);
+}
+scene.add(new THREE.HemisphereLight('#ffffff','#8a93a3',1.6));
+const d1=new THREE.DirectionalLight('#ffffff',1.6); d1.position.set(120,-160,220); scene.add(d1);
+const d2=new THREE.DirectionalLight('#ffffff',0.7); d2.position.set(-150,120,-60); scene.add(d2);
+let cam;
+if(view==='iso'){ cam=new THREE.PerspectiveCamera(22,W/H,1,2000); cam.position.set(105,-135,112); cam.up.set(0,0,1); cam.lookAt(0,0,21); }
+if(view==='explode'){ scene.children.forEach(o=>{ if(o.isMesh||o.isLineSegments){ const z=o.position.z; o.rotation.y=Math.PI/2; o.position.set(z,0,0);} }); const s=W/H, h=62; cam=new THREE.OrthographicCamera(-h*s,h*s,h,-h,-2000,2000); cam.position.set(45+60,-260,120); cam.up.set(0,0,1); cam.lookAt(45,0,0); cam.updateProjectionMatrix(); }
+if(view==='section'){ // ortho along +y; screen right = +z, screen up = -x ; frustum in mm
+  const L=+q.get('l'),R=+q.get('r'),T=+q.get('t'),B=+q.get('b');
+  cam=new THREE.OrthographicCamera(L,R,T,B,-2000,2000); cam.position.set(0,-300,0); cam.up.set(-1,0,0); cam.lookAt(0,0,0);
+  d1.position.set(60,-200,80); }
+if(view==='gears'){ const h=+q.get('t'); const s=W/H; cam=new THREE.OrthographicCamera(-h*s,h*s,h,-h,-2000,2000); cam.position.set(0,0,300); cam.up.set(0,1,0); cam.lookAt(0,0,0); d1.position.set(40,-60,200); }
+r.render(scene,cam); window.DONE=true;
+</script></body></html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step 3: gear geometry and checks</title>
+<meta name="claude:search" content="An interactive visual explainer for step 3 of a quasi-direct-drive actuator design: the planetary gear geometry. Readers see the real 15, 30 and 75 tooth involute gears with pitch, tip and root circles, drag the module, change the number of planets, watch a rack cutter carve an undercut sun, and compare profile shifts and contact ratios. It reads like an engineering design notebook page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5f6470,#a3a7b8);--line:light-dark(#dcdee5,#2a2d40);--soft:light-dark(#f3f4f8,#161827);--acc:light-dark(#1d2bd8,#8f99ff);--warm:light-dark(#c2410c,#ff9a62);--ok:light-dark(#0f7a3d,#57d08a);--bad:light-dark(#b42318,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.mute{color:var(--mute)}.acc{color:var(--acc)}
+.f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;background:var(--soft);border-left:3px solid var(--acc);padding:12px 14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.f b{color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.why{font-size:14.5px;color:var(--mute)}
+.hero{padding:40px 0 56px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:14px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.nav a{color:var(--ink);text-decoration:none;flex:none}.nav a:hover{color:var(--acc)}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:5}}
+#gs{width:100%;max-width:540px;height:auto;display:block;margin:0 auto}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tog{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:18px}
+.spec div{border-top:3px solid var(--acc);padding-top:6px;font-size:13px;color:var(--mute)}
+.spec b{display:block;font-family:Spectral,serif;font-size:24px;color:var(--ink);font-weight:600}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.ctl label span{color:var(--acc);font-family:ui-monospace,monospace}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center;margin-top:18px}
+.res{font-family:ui-monospace,monospace;font-size:14px;white-space:pre-wrap;background:var(--soft);padding:12px 14px;border-radius:8px}
+.ok{color:var(--ok);font-weight:700}.bad{color:var(--bad);font-weight:700}.wn{color:var(--warm);font-weight:700}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left}th{color:var(--mute);font-weight:500}
+@media(max-width:860px){.hgrid,.g2{grid-template-columns:1fr}.spec{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div class="wrap">
+  <nav class="nav scroll"><a href="#module">Module</a><a href="#coax">Coaxial</a><a href="#planets">Assembly & neighbour</a><a href="#undercut">Undercut & shift</a><a href="#dims">Dimensions</a><a href="#contact">Contact ratio</a><a href="#face">Face width</a></nav>
+  <div class="hero hgrid">
+    <div>
+      <p class="mute" style="margin-bottom:6px">QDD actuator · Step 3 of 8</p>
+      <h1>15 / 30 / 75 teeth at module 0.6: every check passes</h1>
+      <p>These are the real gears, drawn from the involute maths with their profile shifts. Switch on each overlay to see the circle or distance it is named after.</p>
+      <div class="tog" id="tog"></div>
+      <div class="spec"><div>module<b>0.6 mm</b></div><div>teeth<b>15/30/75</b></div><div>centre dist.<b>13.5 mm</b></div><div>face width<b>8 mm</b></div></div>
+    </div>
+    <svg id="gs" viewBox="-200 -200 400 400" role="img" aria-label="Sun, three planets and ring gear drawn to scale with optional overlays"></svg>
+  </div>
+</div>
+
+<style>#mv{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}</style>
+<section id="module"><div class="wrap">
+  <h2>0.6 is the largest standard module whose ring fits inside the motor bell</h2>
+  <p>The ratio needs a ring with 5 × the sun's teeth, and the sun needs at least 15, so the ring has 75 teeth. A bigger module makes every tooth bigger and the ring wider. Drag through the standard sizes.</p>
+  <div class="g2">
+    <div class="ctl">
+      <label for="mm">Module <span id="mmv">0.6 mm</span></label>
+      <input id="mm" type="range" min="0" max="3" step="1" value="1">
+      <div class="res" id="mres"></div>
+      <p class="why">Standard modules (ISO 54): 0.5, 0.6, 0.8, 1.0. Largest that fits = thickest, strongest teeth.</p>
+    </div>
+    <svg id="mv" viewBox="-180 -180 360 360" role="img" aria-label="Ring gear size against the motor bell for the chosen module"></svg>
+  </div>
+</div></section>
+
+<style>
+.stack{display:flex;height:56px;border-radius:8px;overflow:hidden;margin:14px 0 6px}
+.stack div{display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px}
+.stl{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+</style>
+<section id="coax"><div class="wrap">
+  <h2>Coaxial: the ring's diameter is the sun's plus two planets'</h2>
+  <p>Draw a line across the gearbox through the centre. It crosses one planet, the sun, and the other planet, and the three pitch diameters must add up to the ring's. That fixes the planet at 30 teeth.</p>
+  <div class="stack"><div style="flex:18;background:#1aa59a">planet 18</div><div style="flex:9;background:#e8862f">sun 9</div><div style="flex:18;background:#1aa59a">planet 18</div></div>
+  <div class="stl"><span>0</span><span>ring pitch Ø45 = 18 + 9 + 18 mm</span><span>45</span></div>
+  <div class="f">Z<sub>r</sub> = Z<sub>s</sub> + 2Z<sub>p</sub>  →  Z<sub>p</sub> = (75 − 15) / 2 = <b>30</b> (must be a whole number)
+a = m (Z<sub>s</sub> + Z<sub>p</sub>) / 2 = 0.6 × 45 / 2 = <b>13.5 mm</b>   check: m (Z<sub>r</sub> − Z<sub>p</sub>) / 2 = 13.5 ✓</div>
+  <p class="why">13.5 mm is the radius of the planet pin holes in the carrier. Tolerance it tightly (H7), because any error there shows up directly as backlash or jamming.</p>
+</div></section>
+
+<style>#pv{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}</style>
+<section id="planets"><div class="wrap">
+  <h2>Three planets pass both the assembly and neighbour checks; four fail</h2>
+  <p>Assembly: each planet must find the sun's and the ring's teeth lined up at the same moment, which only works when the total tooth count divides by the number of planets. Neighbour: adjacent planets must not touch.</p>
+  <div class="g2">
+    <div class="ctl">
+      <label for="pn">Number of planets <span id="pnv">3</span></label>
+      <input id="pn" type="range" min="2" max="6" step="1" value="3">
+      <label style="justify-content:flex-start;gap:8px;min-height:44px;align-items:center"><input type="checkbox" id="psh" checked style="width:20px;height:20px"> planets shifted x = −0.3 (tip Ø18.84)</label>
+      <div class="res" id="pres"></div>
+      <p class="why">Three planets also share load by themselves: three contact points centre the floating sun, so each carries about a third. With four, small errors leave one carrying more than half.</p>
+    </div>
+    <svg id="pv" viewBox="-180 -180 360 360" role="img" aria-label="Planet arrangement for the chosen number of planets"></svg>
+  </div>
+</div></section>
+
+<style>#uc{width:100%;max-width:440px;height:auto;display:block;margin:0 auto;background:#f3f4f8;border-radius:10px}</style>
+<section id="undercut"><div class="wrap">
+  <h2>A 15-tooth sun is undercut unless the cutter is shifted out by 0.3</h2>
+  <p>Gears are cut by a rack-shaped tool rolling around the blank. With fewer than about 17 teeth, the tool tip scoops material out of the tooth root (red). Shifting the tool outward by x·m removes the scoop and thickens the root.</p>
+  <div class="g2">
+    <div class="ctl">
+      <div class="tog" id="ucb"></div>
+      <label for="ucz">Teeth <span id="uczv">15</span></label><input id="ucz" type="range" min="8" max="30" step="1" value="15">
+      <label for="ucx">Profile shift x <span id="ucxv">0.00</span></label><input id="ucx" type="range" min="-0.5" max="0.6" step="0.05" value="0">
+      <div class="res" id="ucr"></div>
+    </div>
+    <canvas id="uc" width="440" height="440"></canvas>
+  </div>
+  <div class="f">Z<sub>min</sub> = 2(1 − x) / sin²20°
+x = 0     → <b>17.1</b>   15-tooth sun undercut
+x = +0.3  → <b>12.0</b>   15-tooth sun safe, tip 0.30 mm = 0.5 m (needs ≥ 0.25 m)
+x = −0.3  → <b>22.2</b>   30-tooth planet safe</div>
+  <p>The shift is <b>zero-sum</b>: the sun's teeth get thicker (+0.3) by exactly as much as the planets' get thinner (−0.3), and the ring takes −0.3 to match the planets. The sums are zero, so both meshes keep the 13.5 mm centre distance.</p>
+</div></section>
+
+<section id="dims"><div class="wrap">
+  <h2>Every diameter you need in CAD</h2>
+  <p>Enter the shifts in your gear generator, then check its tip and root diameters against this table. If they differ, the generator is using another shift convention.</p>
+  <div class="scroll"><table><thead><tr><th>mm</th><th>Sun 15T</th><th>Planet 30T</th><th>Ring 75T (internal)</th></tr></thead><tbody id="dt"></tbody></table></div>
+  <p class="why" style="margin-top:10px">External: tip = m(Z + 2 + 2x), root = m(Z − 2.5 + 2x). Ring: tip = m(Z − 2 + 2x), root = m(Z + 2.5 + 2x). Base = pitch × cos 20°.</p>
+</div></section>
+
+<style>#ct{width:100%;height:auto}</style>
+<section id="contact"><div class="wrap">
+  <h2>At least one tooth pair always carries load, two pairs much of the time</h2>
+  <p>The contact ratio ε is the average number of tooth pairs in mesh. Above 1.2 the hand-over from one tooth to the next is smooth and quiet. The internal mesh is higher because the ring wraps around the planet.</p>
+  <svg id="ct" viewBox="0 0 640 150" role="img" aria-label="Strip showing one or two tooth pairs in contact over time for both meshes"></svg>
+  <div class="f">ε = [√(r<sub>a1</sub>² − r<sub>b1</sub>²) ± √(r<sub>a2</sub>² − r<sub>b2</sub>²) ± a sin α] / (π m cos α)
+sun–planet <b>1.52</b>     planet–ring <b>2.14</b>     minimum 1.2 ✓</div>
+</div></section>
+
+<style>.fb{position:relative;height:40px;background:var(--soft);border-radius:8px;margin:14px 0 30px}.fb .band{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--ok) 25%,transparent)}.fb .pt{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--acc)}.fb span{position:absolute;top:46px;font-size:12.5px;color:var(--mute);transform:translateX(-50%)}</style>
+<section id="face"><div class="wrap">
+  <h2>Face width 8 mm: b/m = 13, inside the usual 8–16 range</h2>
+  <p>Wider faces carry more load only if the gears are perfectly aligned; past about 16 × module, small misalignment leaves one edge carrying everything. 8 mm also takes two 4 mm-wide planet bearings side by side (Step 5).</p>
+  <div class="fb"></div>
+  <p class="why">Strength at 8 mm is checked in Step 4.</p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id), fx=(v,d=2)=>Number(v).toFixed(d);
+const A=20*Math.PI/180, TAN=Math.tan(A), inv=a=>Math.tan(a)-a, m=0.6;
+function ext(z,x,S,mm=m){const r=mm*z/2,rb=r*Math.cos(A),ra=r+mm*(1+x),rf=r-mm*(1.25-x),s=mm*(Math.PI/2+2*x*TAN),psi=s/(2*r);
+ const h=R=>psi+inv(A)-inv(Math.acos(Math.min(1,rb/R)));const r0=Math.max(rb,rf),P=(R,t)=>[R*Math.cos(t)*S,R*Math.sin(t)*S],p=[];
+ for(let i=0;i<z;i++){const c=2*Math.PI*i/z,h0=h(r0);if(rf<rb)p.push(P(rf,c-h0));
+  for(let k=0;k<=5;k++){const R=r0+(ra-r0)*k/5;p.push(P(R,c-h(R)));}for(let k=5;k>=0;k--){const R=r0+(ra-r0)*k/5;p.push(P(R,c+h(R)));}
+  if(rf<rb)p.push(P(rf,c+h0));const a0=c+h0,a1=c+2*Math.PI/z-h0;for(let k=1;k<3;k++)p.push(P(rf,a0+(a1-a0)*k/3));}
+ return 'M'+p.map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+'Z';}
+function ring(z,x,od,S,mm=m){const r=mm*z/2,rb=r*Math.cos(A),ra=r-mm*(1-x),rf=r+mm*(1.25+x),w=mm*(Math.PI/2+2*x*TAN),psi=w/(2*r);
+ const h=R=>psi+inv(A)-inv(Math.acos(Math.min(1,rb/R)));const P=(R,t)=>[R*Math.cos(t)*S,R*Math.sin(t)*S],p=[];
+ for(let k=0;k<z;k++){const c=(2*k+1)*Math.PI/z,hi=h(ra);for(let j=0;j<=4;j++){const R=ra+(rf-ra)*j/4;p.push(P(R,c-h(R)));}
+  for(let j=4;j>=0;j--){const R=ra+(rf-ra)*j/4;p.push(P(R,c+h(R)));}const a0=c+hi,a1=c+2*Math.PI/z-hi;p.push(P(ra,(a0+a1)/2));}
+ const R=od/2*S;return `M${R} 0A${R} ${R} 0 1 0 ${-R} 0A${R} ${R} 0 1 0 ${R} 0Z M`+p.reverse().map(q=>q[0].toFixed(2)+' '+q[1].toFixed(2)).join('L')+'Z';}
+const circ=(r,col,dash,cx=0,cy=0,w=1.5)=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="5 4"':''}/>`;
+const aC=13.5, S=7, beta=[0,1,2].map(i=>2*Math.PI*i/3+Math.PI/2*0), gam=beta.map(b=>b+Math.PI-Math.PI/30), deg=r=>r*180/Math.PI;
+const D={s:{z:15,x:.3},p:{z:30,x:-.3}}, dim=(z,x)=>({r:m*z/2,ra:m*(z+2+2*x)/2,rf:m*(z-2.5+2*x)/2,rb:m*z/2*Math.cos(A)});
+const ds=dim(15,.3), dp=dim(30,-.3), drr={r:22.5,ra:m*(75-2-0.6)/2,rf:m*(75+2.5-0.6)/2,rb:22.5*Math.cos(A)};
+
+/* hero */
+const OV={pitch:'Pitch circles',tip:'Tip & root',cd:'Centre distance',chord:'Neighbour gap'}; const on={pitch:true,tip:false,cd:true,chord:false};
+function hero(){
+ let g=`<path d="${ring(75,-.3,52,S)}" fill="#7b61d6" fill-opacity=".85" fill-rule="evenodd"/>`;
+ beta.forEach((b,i)=>{g+=`<g transform="translate(${aC*S*Math.cos(b)} ${aC*S*Math.sin(b)}) rotate(${deg(gam[i])})"><path d="${ext(30,-.3,S)}" fill="#1aa59a"/><circle r="${5*S}" fill="var(--bg)"/></g>`;});
+ g+=`<path d="${ext(15,.3,S)}" fill="#e8862f"/><circle r="${3*S}" fill="var(--ink)" fill-opacity=".7"/>`;
+ const P=beta.map(b=>[aC*S*Math.cos(b),aC*S*Math.sin(b)]);
+ if(on.pitch){g+=circ(4.5*S,'var(--ink)',0)+circ(22.5*S,'var(--ink)',0)+P.map(p=>circ(9*S,'var(--ink)',0,p[0],p[1])).join('');
+  g+=`<text x="0" y="${-4.5*S-6}" text-anchor="middle" font-size="12" fill="var(--ink)" font-weight="600">Ø9</text><text x="${-22.5*S*.71}" y="${-22.5*S*.71-6}" text-anchor="middle" font-size="12" fill="var(--ink)" font-weight="600">Ø45</text><text x="${P[0][0]}" y="${P[0][1]-9*S-6}" text-anchor="middle" font-size="12" fill="var(--ink)" font-weight="600">Ø18</text>`;}
+ if(on.tip){g+=circ(ds.ra*S,'#fff',0,0,0,1)+circ(ds.rf*S,'#222',1,0,0,1)+circ(dp.ra*S,'#fff',0,P[0][0],P[0][1],1)+circ(dp.rf*S,'#222',1,P[0][0],P[0][1],1)+circ(drr.ra*S,'#fff',0,0,0,1)+circ(drr.rf*S,'#222',1,0,0,1);
+  g+=`<text x="${P[0][0]}" y="${P[0][1]+4}" text-anchor="middle" font-size="12" fill="var(--ink)">tip Ø18.84 · root Ø16.14</text>`;}
+ if(on.cd){g+=`<line x1="0" y1="0" x2="${P[0][0]}" y2="${P[0][1]}" stroke="var(--acc)" stroke-width="3"/><text x="${P[0][0]}" y="${P[0][1]+20}" text-anchor="middle" font-size="13" font-weight="600" fill="var(--acc)">a = 13.5</text>`;}
+ if(on.chord){g+=`<line x1="${P[1][0]}" y1="${P[1][1]}" x2="${P[2][0]}" y2="${P[2][1]}" stroke="var(--bad)" stroke-width="3"/><text x="${(P[1][0]+P[2][0])/2-8}" y="${(P[1][1]+P[2][1])/2+4}" text-anchor="end" font-size="13" font-weight="600" fill="var(--bad)">23.38</text><text x="${(P[1][0]+P[2][0])/2-8}" y="${(P[1][1]+P[2][1])/2+20}" text-anchor="end" font-size="12" fill="var(--bad)">gap 4.54</text>`;}
+ $('gs').innerHTML=g;
+ $('tog').innerHTML=Object.entries(OV).map(([k,v])=>`<button class="btn${on[k]?' on':''}" data-o="${k}">${v}</button>`).join('');
+ document.querySelectorAll('[data-o]').forEach(b=>b.addEventListener('click',()=>{on[b.dataset.o]=!on[b.dataset.o];hero();}));
+}
+hero();
+
+/* module */
+const MODS=[0.5,0.6,0.8,1.0];
+function mod(){const mm=MODS[+$('mm').value],zr=75,rootD=mm*(zr+2.5-0.6),od=rootD+5,fit=od<=53,s=5.2;
+ $('mmv').textContent=mm+' mm';
+ $('mres').innerHTML=`ring pitch Ø = ${mm} × 75 = <b>${fx(mm*75,1)} mm</b>\nring root Ø = <b>${fx(rootD,1)} mm</b>\nring OD (+2.5 mm rim) = <b>${fx(od,1)} mm</b>\n${fit?'<span class="ok">fits inside the Ø53 bell</span>':'<span class="bad">wider than the Ø53 bell</span>'}${mm===0.5?'\n<span class="wn">fits, but thinner, weaker teeth than 0.6</span>':''}`;
+ $('mv').innerHTML=`<path d="${ring(75,-.3,od,s,mm)}" fill="${fit?'#7b61d6':'var(--bad)'}" fill-opacity=".8" fill-rule="evenodd"/>${circ(26.5*s,'var(--ink)',1,0,0,2)}<text x="0" y="${-26.5*s-8}" text-anchor="middle" font-size="13" fill="var(--ink)">motor bell Ø53</text><text x="0" y="4" text-anchor="middle" font-size="14" font-weight="600" fill="var(--ink)">ring OD Ø${fx(od,1)}</text>`;}
+$('mm').addEventListener('input',mod); mod();
+
+/* planets */
+function pl(){const n=+$('pn').value,sh=$('psh').checked,tip=sh?18.84:19.2,s=6.2,ch=2*aC*Math.sin(Math.PI/n),gap=ch-tip,q=90/n,okA=Math.abs(q-Math.round(q))<1e-9,okN=gap>0.5;
+ $('pnv').textContent=n;
+ let g=circ(22.5*s,'#7b61d6',0,0,0,10)+`<circle r="${ds.ra*s}" fill="#e8862f"/>`;
+ const P=[...Array(n)].map((_,i)=>{const a=2*Math.PI*i/n-Math.PI/2;return[aC*s*Math.cos(a),aC*s*Math.sin(a)];});
+ P.forEach(p=>{g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${tip/2*s}" fill="${gap<0?'var(--bad)':gap<0.5?'var(--warm)':'#1aa59a'}" fill-opacity=".75" stroke="var(--ink)"/>`;});
+ g+=`<line x1="${P[0][0]}" y1="${P[0][1]}" x2="${P[1][0]}" y2="${P[1][1]}" stroke="var(--ink)" stroke-width="2"/>`;
+ $('pv').innerHTML=g;
+ $('pres').innerHTML=`Assembly  (15 + 75) / ${n} = ${fx(q,2)}  ${okA?'<span class="ok">whole ✓</span>':'<span class="bad">not whole ✗</span>'}\nNeighbour 2 × 13.5 × sin(180°/${n}) = ${fx(ch)} mm\n          tip Ø ${fx(tip)} → gap ${fx(gap)} mm  ${gap<0?'<span class="bad">collide ✗</span>':gap<0.5?'<span class="wn">too tight ⚠</span>':'<span class="ok">clear ✓</span>'}\n→ n = ${n}: ${okA&&okN?'<span class="ok">VALID</span>':'<span class="bad">NOT VALID</span>'}`;}
+['pn','psh'].forEach(i=>$(i).addEventListener('input',pl)); pl();
+
+/* undercut (rack generation) */
+const cv=$('uc'),ctx=cv.getContext('2d'),off=document.createElement('canvas');off.width=cv.width;off.height=cv.height;const oc=off.getContext('2d');let job=0;
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim()||'#888';
+function extPts(z,x){const r=z/2,rb=r*Math.cos(A),ra=r+1+x,rf=r-1.25+x,s=Math.PI/2+2*x*TAN,psi=s/(2*r),h=R=>psi+inv(A)-inv(Math.acos(Math.min(1,rb/R))),r0=Math.max(rb,rf),p=[];
+ for(let i=0;i<z;i++){const c=2*Math.PI*i/z,h0=h(r0);if(rf<rb)p.push([rf,c-h0]);for(let k=0;k<=12;k++){const R=r0+(ra-r0)*k/12;p.push([R,c-h(R)]);}for(let k=12;k>=0;k--){const R=r0+(ra-r0)*k/12;p.push([R,c+h(R)]);}if(rf<rb)p.push([rf,c+h0]);const a0=c+h0,a1=c+2*Math.PI/z-h0;for(let k=1;k<4;k++)p.push([rf,a0+(a1-a0)*k/4]);}return p;}
+function uc(){const z=+$('ucz').value,x=+$('ucx').value;$('uczv').textContent=z;$('ucxv').textContent=fx(x);
+ const r=z/2,ra=r+1+x,rb=r*Math.cos(A),W=cv.width,H=cv.height,S=W/(Math.PI*2.3),cx=W/2,cy=H*.3+r*S,ref=r+x,hw=hh=>Math.PI/4-hh*TAN;
+ oc.globalCompositeOperation='source-over';oc.clearRect(0,0,W,H);oc.fillStyle='#e8862f';oc.beginPath();oc.arc(cx,cy,ra*S,0,7);oc.fill();
+ const rack=phi=>{const s=r*phi,Wd=ra+2.5,k0=Math.floor((s-Wd)/Math.PI)-1,k1=Math.ceil((s+Wd)/Math.PI)+1,yT=ref+1,yP=ref-1.25,yF=ref+5,pts=[[k0*Math.PI-s-2,yF]];
+  for(let k=k0;k<=k1;k++){const X=k*Math.PI-s;pts.push([X-hw(-1),yT],[X-hw(1.25),yP],[X+hw(1.25),yP],[X+hw(-1),yT]);}pts.push([k1*Math.PI-s+2,yF]);
+  const co=Math.cos(phi),si=Math.sin(phi);return pts.map(([X,Y])=>[cx+(X*co+Y*si)*S,cy-(-X*si+Y*co)*S]);};
+ const poly=(g,pts)=>{g.beginPath();g.moveTo(...pts[0]);for(const p of pts)g.lineTo(...p);g.closePath();};
+ const dphi=0.02/r,N=Math.ceil(2*Math.PI/dphi);let i=0;const my=++job;const ro=Math.PI/2+Math.PI/z;
+ const ideal=()=>{const p=extPts(z,x);ctx.beginPath();p.forEach(([R,t],j)=>{const X=cx+R*Math.cos(t+ro)*S,Y=cy-R*Math.sin(t+ro)*S;j?ctx.lineTo(X,Y):ctx.moveTo(X,Y);});ctx.closePath();};
+ const step=()=>{if(my!==job)return;oc.globalCompositeOperation='destination-out';let lp=null;
+  for(let k=0;k<Math.ceil(N/60)&&i<N;k++,i++){lp=rack(-Math.PI+i*dphi);poly(oc,lp);oc.fill();}
+  ctx.clearRect(0,0,W,H);
+  if(i<N){ctx.drawImage(off,0,0);ctx.fillStyle='rgba(90,120,255,.35)';ctx.strokeStyle='#5a78ff';poly(ctx,lp);ctx.fill();ctx.stroke();requestAnimationFrame(step);}
+  else{ideal();ctx.fillStyle='#e0332a';ctx.fill();ctx.drawImage(off,0,0);ideal();ctx.strokeStyle='#14110f';ctx.lineWidth=1.4;ctx.stroke();
+   ctx.setLineDash([4,4]);ctx.strokeStyle='#c99a00';ctx.beginPath();ctx.arc(cx,cy,rb*S,0,7);ctx.stroke();ctx.setLineDash([]);
+   ctx.font='13px Inter,sans-serif';ctx.fillStyle='#14110f';ctx.fillText('outline = ideal tooth · red = scooped out · dashed = base circle',10,H-12);}};
+ step();
+ const zm=2*(1-x)/Math.sin(A)**2,s=Math.PI/2+2*x*TAN,aa=Math.acos(rb/ra),t=2*ra*(s/(2*r)+inv(A)-inv(aa));
+ $('ucr').innerHTML=`Zmin = 2(1 − ${fx(x)}) / 0.117 = <b>${fx(zm,1)}</b>\n${z} teeth → ${z<zm-1e-9?'<span class="bad">UNDERCUT</span>':'<span class="ok">no undercut</span>'}\ntip thickness ${fx(t)}·m → ${t<0.25?'<span class="bad">too pointed</span>':'<span class="ok">OK (≥ 0.25 m)</span>'}`;}
+const UB=[['Sun, no shift',15,0],['Sun, x = +0.3',15,0.3],['10 teeth',10,0],['Planet, x = −0.3',30,-0.3]];
+$('ucb').innerHTML=UB.map((b,i)=>`<button class="btn" data-u="${i}">${b[0]}</button>`).join('');
+document.querySelectorAll('[data-u]').forEach(b=>b.addEventListener('click',()=>{const u=UB[+b.dataset.u];$('ucz').value=u[1];$('ucx').value=u[2];uc();}));
+['ucz','ucx'].forEach(i=>$(i).addEventListener('input',uc)); uc();
+
+/* dims */
+const R=[['Profile shift x','+0.30','−0.30','−0.30'],['Pitch Ø = m·Z','9.00','18.00','45.00'],['Tip Ø',fx(2*ds.ra),fx(2*dp.ra),fx(2*drr.ra)+' (inner)'],['Root Ø',fx(2*ds.rf),fx(2*dp.rf),fx(2*drr.rf)+' (outer)'],['Base Ø',fx(2*ds.rb),fx(2*dp.rb),fx(2*drr.rb)]];
+$('dt').innerHTML=R.map(r=>`<tr>${r.map((c,i)=>i?`<td style="font-family:ui-monospace,monospace">${c}</td>`:`<td>${c}</td>`).join('')}</tr>`).join('');
+
+/* contact strip */
+function strip(){let g='';const row=(y,eps,name)=>{const n=Math.floor(eps),fr=eps-n,L=600,per=L/3;g+=`<text x="20" y="${y-8}" font-size="13" fill="var(--ink)">${name} · ε = ${fx(eps)}</text>`;
+ for(let k=0;k<3;k++){const x0=20+k*per;g+=`<rect x="${x0}" y="${y}" width="${per*(1-fr)}" height="24" fill="${n>=2?'#1aa59a':'#e8862f'}"/><rect x="${x0+per*(1-fr)}" y="${y}" width="${per*fr}" height="24" fill="${n>=2?'#0f6e66':'#1aa59a'}"/>`;
+  g+=`<text x="${x0+6}" y="${y+16}" font-size="12" fill="#fff">${n} pair${n>1?'s':''}</text>`;if(fr>.15)g+=`<text x="${x0+per*(1-fr)+6}" y="${y+16}" font-size="12" fill="#fff">${n+1} pairs</text>`;}};
+ row(30,1.52,'Sun ↔ planet');row(90,2.14,'Planet ↔ ring');g+=`<text x="20" y="140" font-size="12" fill="var(--mute)">time → three tooth pitches of rotation</text>`;$('ct').innerHTML=g;}
+strip();
+
+/* face width bar */
+const fb=document.querySelector('.fb'), X=v=>v/20*100;
+fb.innerHTML=`<div class="band" style="left:${X(8)}%;width:${X(16)-X(8)}%"></div><div class="pt" style="left:${X(13.3)}%"></div><span style="left:${X(8)}%">8</span><span style="left:${X(13.3)}%;color:var(--acc);font-weight:600">13.3 (ours)</span><span style="left:${X(16)}%">16</span><span style="left:2%">b/m = 0</span><span style="left:96%">20</span>`;
+}
+</script>
+</body>
+</html>

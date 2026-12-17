@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step 4: tooth strength</title>
+<meta name="claude:search" content="An interactive visual explainer for step 4 of a quasi-direct-drive actuator design: checking gear tooth strength. Readers drag motor current and toggle correction factors to see the Lewis bending stress and Hertz contact stress on the sun, planet and ring gears against their allowable limits, with a drawn sun tooth as a loaded cantilever. It reads like an engineering design notebook page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--mute:light-dark(#5f6470,#a3a7b8);--line:light-dark(#dcdee5,#2a2d40);--soft:light-dark(#f3f4f8,#161827);--acc:light-dark(#1d2bd8,#8f99ff);--warm:light-dark(#c2410c,#ff9a62);--ok:light-dark(#0f7a3d,#57d08a);--bad:light-dark(#b42318,#ff7b72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.08;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(26px,3.4vw,34px)}
+h3{font-size:17px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+.mute{color:var(--mute)}.acc{color:var(--acc)}
+.f{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14.5px;background:var(--soft);border-left:3px solid var(--acc);padding:12px 14px;margin:12px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.f b{color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc);height:44px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.why{font-size:14.5px;color:var(--mute)}
+.hero{padding:40px 0 56px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:40px;align-items:center}
+.nav{display:flex;gap:18px;overflow-x:auto;padding:14px 0;font-size:14px;border-bottom:1px solid var(--line)}
+.nav a{color:var(--ink);text-decoration:none;flex:none}.nav a:hover{color:var(--acc)}
+@media(min-width:900px){.nav{position:sticky;top:0;background:var(--bg);z-index:5}}
+.ctl label{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.ctl label span{color:var(--acc);font-family:ui-monospace,monospace}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14.5px}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.gauge{display:grid;gap:4px;margin-top:14px}
+.gauge .t{display:flex;justify-content:space-between;font-size:14px}
+.gauge .t b{font-family:ui-monospace,monospace}
+.tr{height:22px;background:var(--soft);border-radius:6px;position:relative;overflow:hidden}
+.tr i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;transition:width .2s}
+.sf{font-family:Spectral,serif;font-size:30px;font-weight:600}
+#tooth{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:18px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px}
+.card h3{font-family:Spectral,serif;font-weight:500;font-size:21px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:center;margin-top:18px}
+@media(max-width:860px){.hgrid,.g2{grid-template-columns:1fr}}
+</style>
+<div class="wrap">
+  <nav class="nav scroll"><a href="#force">Force on the teeth</a><a href="#which">Why the sun</a><a href="#factors">Correction factors</a><a href="#bend">Bending</a><a href="#contact">Contact</a><a href="#means">What it means</a></nav>
+  <div class="hero hgrid">
+    <div>
+      <p class="mute" style="margin-bottom:6px">QDD actuator · Step 4 of 8</p>
+      <h1>The sun tooth survives 30 A peaks: safety factor 4.3 in bending, 1.8 at the surface</h1>
+      <p>A gear tooth is a tiny cantilever beam. The force from the motor bends it at the root and presses its surface against the mating tooth. Drag the current and watch both stresses against their limits.</p>
+      <div class="ctl">
+        <label for="cur">Motor current <span id="curv">30 A</span></label>
+        <input id="cur" type="range" min="0" max="45" step="1" value="30">
+        <label class="chk"><input type="checkbox" id="fac" checked> apply correction factors (× 2.73: shock, dynamics, uneven load)</label>
+      </div>
+      <div class="gauge"><div class="t"><span>Sun root bending</span><b id="gbv"></b></div><div class="tr"><i id="gb"></i></div></div>
+      <div class="gauge"><div class="t"><span>Sun–planet surface contact</span><b id="gcv"></b></div><div class="tr"><i id="gc"></i></div></div>
+      <div style="display:flex;gap:28px;margin-top:14px"><div><span class="why">bending SF</span><div class="sf" id="sfb"></div></div><div><span class="why">contact SF</span><div class="sf" id="sfc"></div></div></div>
+    </div>
+    <svg id="tooth" viewBox="0 0 520 306" role="img" aria-label="One sun gear tooth loaded at its pitch point like a cantilever beam, with the critical root section marked"></svg>
+  </div>
+</div>
+
+<style>#fv{width:100%;max-width:420px;height:auto;display:block;margin:0 auto}</style>
+<section id="force"><div class="wrap">
+  <h2>84.9 N leaves the sun, about 35 N reaches each planet</h2>
+  <p>The motor's torque acts at the sun's pitch radius (4.5 mm). Three planets share it, but not perfectly: manufacturing errors leave one carrying more than a third, so a load-sharing factor of 1.25 is added.</p>
+  <div class="g2">
+    <div>
+      <div class="f">F<sub>t</sub> = 2T / d = 2 × <b id="tq">0.382</b> / 0.009 = <b id="ftv">84.9 N</b>
+F<sub>mesh</sub> = F<sub>t</sub> / 3 × K<sub>γ</sub> = <b id="fmv">35.4 N</b>   (K<sub>γ</sub> = 1.25)</div>
+      <p class="why">Why 1.25: three planets around a floating sun self-centre well, so the error is modest; 1.25 is a conservative allowance for pin-hole position tolerance.</p>
+    </div>
+    <svg id="fv" viewBox="-160 -160 320 320" role="img" aria-label="Sun pushing three planets with equal tangential forces"></svg>
+  </div>
+</div></section>
+
+<section id="which"><div class="wrap">
+  <h2>The sun is the gear most likely to fail</h2>
+  <p>Each gear is loaded differently. The sun is checked first because three things stack against it.</p>
+  <div class="cards">
+    <div class="card"><h3>Smallest teeth</h3><p class="why">15 teeth on a Ø9 pitch circle: the thinnest tooth root in the set, and the highest force for a given torque.</p></div>
+    <div class="card"><h3>Most load cycles</h3><p class="why">Each sun tooth meets 3 planets, at 5/6 of the motor speed relative to the carrier: 2.5 load cycles per motor turn.</p></div>
+    <div class="card"><h3>Planet: reversed bending</h3><p class="why">The sun loads one flank of a planet tooth and the ring loads the other. Bending that flips sign every turn lowers the planet's allowable stress to about 70%.</p></div>
+    <div class="card"><h3>Ring: least loaded</h3><p class="why">Internal teeth are thicker at the root than external ones, and a convex planet tooth sits inside a concave ring tooth.</p></div>
+  </div>
+</div></section>
+
+<style>
+.mult{display:grid;gap:10px;margin-top:18px}
+.mr{display:grid;grid-template-columns:220px minmax(0,1fr) 70px;gap:14px;align-items:center;font-size:14.5px}
+.mr .tr{height:26px}
+.mr b{font-family:ui-monospace,monospace}
+@media(max-width:600px){.mr{grid-template-columns:1fr}}
+</style>
+<section id="factors"><div class="wrap">
+  <h2>Three correction factors multiply the simple stress by 2.73</h2>
+  <p>The basic Lewis equation assumes a smooth, steady, evenly spread load. A robot joint is none of those, so each real-world effect gets a factor.</p>
+  <div class="mult" id="mult"></div>
+</div></section>
+
+<style>
+.bt{display:grid;gap:16px;margin-top:18px}
+.br{display:grid;grid-template-columns:180px minmax(0,1fr) 90px;gap:14px;align-items:center}
+.br .tr{height:30px;overflow:visible}
+.br .lim{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--ink)}
+.br .lim span{position:absolute;top:-20px;left:4px;font-size:12px;white-space:nowrap;color:var(--mute)}
+.br .n{font-weight:600}.br .s{font-family:Spectral,serif;font-size:24px;font-weight:600;text-align:right}
+@media(max-width:600px){.br{grid-template-columns:1fr}}
+</style>
+<section id="bend"><div class="wrap">
+  <h2>Bending: every gear has at least 3.8 × its stress in reserve</h2>
+  <p>Coloured bar = stress with factors; black line = allowable stress for that gear. Scale 0 to 320 MPa.</p>
+  <div class="f">σ<sub>b</sub> = F<sub>mesh</sub> / (b · m · Y) × K<sub>o</sub>K<sub>v</sub>K<sub>m</sub>
+sun: 35.4 / (8 × 0.6 × 0.290) = 25.4 MPa × 2.73 = <b>69.4 MPa</b>   SF = 300 / 69.4 = <b>4.3</b></div>
+  <div class="bt" id="bt"></div>
+  <p class="why" style="margin-top:14px">Y is the Lewis form factor from standard tables for 20° teeth (it captures the tooth's shape). The sun's profile shift thickens its root, so its table value is conservative.</p>
+</div></section>
+
+<style>#cv{width:100%;max-width:520px;height:auto;display:block;margin:0 auto}</style>
+<section id="contact"><div class="wrap">
+  <h2>Surface contact on the sun is the closest call, and it still passes</h2>
+  <p>Where two curved teeth touch, the load sits on a narrow strip, so the surface stress is high. Repeated, it causes pitting. Two convex teeth (sun on planet) touch on a narrow strip; a convex tooth inside a concave one (planet in ring) spreads the load.</p>
+  <div class="g2">
+    <svg id="cv" viewBox="0 0 520 240" role="img" aria-label="Contact between two convex teeth versus a convex tooth inside a concave one"></svg>
+    <div>
+      <div class="f">σ<sub>c</sub> = C<sub>p</sub> √( F · K / (d<sub>1</sub> · b · I) )     C<sub>p</sub> = 191 √MPa (steel)
+I = (cos φ sin φ / 2) · m<sub>G</sub> / (m<sub>G</sub> ± 1)
+sun–planet:  I = 0.107 → <b>676 MPa</b>  SF <b>1.8</b>
+planet–ring: I = 0.268 → <b>302 MPa</b>  SF <b>4.0</b></div>
+      <p class="why">Allowable 1,200 MPa for a carburised steel surface. 30 A happens only in bursts; at the 10 A continuous current the sun–planet contact stress is 390 MPa (SF 3.1), which is what decides pitting life.</p>
+    </div>
+  </div>
+</div></section>
+
+<style>.ml{display:grid;gap:12px;margin-top:18px}.ml div{background:var(--soft);border-radius:10px;padding:14px 16px}</style>
+<section id="means"><div class="wrap">
+  <h2>Module 0.6 and an 8 mm face stay, if the gears are case-hardened and ground</h2>
+  <div class="ml">
+    <div><b>Confirmed:</b> diameter chose the module in Step 3; strength agrees, with safety factors of 1.8 to 5.4.</div>
+    <div><b>Manufacturing condition:</b> the contact stress needs a hard surface (case-hardened), and grinding keeps the dynamic and load-distribution factors at 1.4 and 1.3.</div>
+    <div><b>Watch point:</b> if the peak current goes above 30 A, recheck surface contact first. It is the stress closest to its limit, as the slider above shows.</div>
+  </div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id), fx=(v,d=1)=>Number(v).toFixed(d);
+const KT=60/(2*Math.PI*750), K=1.5*1.4*1.3, phi=20*Math.PI/180, base=Math.cos(phi)*Math.sin(phi)/2, Iext=base*2/3, Iint=base*2.5/1.5;
+const col=sf=>sf>=2?'var(--ok)':sf>=1.5?'var(--warm)':'var(--bad)';
+
+/* tooth drawing: one sun tooth, big, as a cantilever */
+function tooth(Fm){
+ const A=phi,inv=a=>Math.tan(a)-a,z=15,x=0.3,r=z/2,rb=r*Math.cos(A),ra=r+1+x,rf=r-1.25+x,s=Math.PI/2+2*x*Math.tan(A),psi=s/(2*r);
+ const h=R=>psi+inv(A)-inv(Math.acos(Math.min(1,rb/R))),S=80,cx=260,cy=34+ra*S, P=(R,t)=>[cx+R*Math.sin(t)*S,cy-R*Math.cos(t)*S];
+ const L=[],Rr=[];for(let k=0;k<=24;k++){const R=Math.max(rb,rf)+(ra-Math.max(rb,rf))*k/24;L.push(P(R,-h(R)));Rr.push(P(R,h(R)));}
+ const h0=h(Math.max(rb,rf)),half=Math.PI/z;
+ const pts=[P(rf,-half),P(rf,-h0),...L,...Rr.reverse(),P(rf,h0),P(rf,half)];
+ let g=`<path d="M${pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}L${P(rf-0.6,half)[0]} ${P(rf-0.6,half)[1]}L${P(rf-0.6,-half)[0]} ${P(rf-0.6,-half)[1]}Z" fill="#e8862f" fill-opacity=".9"/>`;
+ const rp=r, pp=P(rp,-h(rp)), root=[P(rf+0.12,-h0-0.02),P(rf+0.12,h0+0.02)];
+ g+=`<line x1="${root[0][0]}" y1="${root[0][1]}" x2="${root[1][0]}" y2="${root[1][1]}" stroke="var(--bad)" stroke-width="4"/>`;
+ g+=`<text x="${root[1][0]+12}" y="${root[1][1]+5}" font-size="14" fill="var(--bad)" font-weight="600">critical root section</text>`;
+ const len=40+Fm*2.4;
+ g+=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>`;
+ g+=`<line x1="${pp[0]-len}" y1="${pp[1]}" x2="${pp[0]-3}" y2="${pp[1]}" stroke="var(--acc)" stroke-width="4" marker-end="url(#ah)"/>`;
+ g+=`<text x="${pp[0]-len}" y="${pp[1]-12}" font-size="14" fill="var(--acc)" font-weight="600">F = ${fx(Fm)} N per mesh</text>`;
+ g+=`<path d="M${cx-r*S*Math.sin(0.36)} ${cy-r*S*Math.cos(0.36)} A${r*S} ${r*S} 0 0 1 ${cx+r*S*Math.sin(0.36)} ${cy-r*S*Math.cos(0.36)}" fill="none" stroke="var(--ink)" stroke-dasharray="5 4"/>`;
+ g+=`<text x="${cx+r*S*Math.sin(0.36)}" y="${cy-r*S*Math.cos(0.36)+18}" text-anchor="end" font-size="13" fill="var(--ink)">pitch circle Ø9</text>`;
+ g+=`<text x="${cx}" y="296" text-anchor="middle" font-size="13" fill="var(--mute)">one sun tooth, 15T, m 0.6, face 8 mm (drawn ≈ 80× size)</text>`;
+ $('tooth').innerHTML=g;
+}
+
+function hero(){
+ const I=+$('cur').value, f=$('fac').checked?K:1, T=KT*I, Ft=2*T/0.009, Fm=Ft/3*1.25;
+ const sb=Fm/(8*0.6*0.29)*f, sc=191*Math.sqrt(Fm*f/(9*8*Iext)), SFb=sb?300/sb:Infinity, SFc=sc?1200/sc:Infinity;
+ $('curv').textContent=I+' A';
+ $('gbv').textContent=`${fx(sb)} / 300 MPa`; $('gb').style.width=Math.min(100,sb/300*100)+'%'; $('gb').style.background=col(SFb);
+ $('gcv').textContent=`${fx(sc,0)} / 1200 MPa`; $('gc').style.width=Math.min(100,sc/1200*100)+'%'; $('gc').style.background=col(SFc);
+ $('sfb').textContent=isFinite(SFb)?fx(SFb):'—'; $('sfb').style.color=col(SFb);
+ $('sfc').textContent=isFinite(SFc)?fx(SFc):'—'; $('sfc').style.color=col(SFc);
+ $('tq').textContent=fx(T,3); $('ftv').textContent=fx(Ft)+' N'; $('fmv').textContent=fx(Fm)+' N';
+ tooth(Fm); forces(Fm);
+}
+
+/* force split diagram */
+function forces(Fm){
+ const S=6, a=13.5*S; let g=`<defs><marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--acc)"/></marker></defs>`;
+ g+=`<circle r="${22.5*S}" fill="none" stroke="#7b61d6" stroke-width="8" stroke-opacity=".6"/>`;
+ [0,1,2].forEach(i=>{const b=i*2*Math.PI/3-Math.PI/2,px=a*Math.cos(b),py=a*Math.sin(b),cx=4.5*S*Math.cos(b),cy=4.5*S*Math.sin(b),tx=-Math.sin(b),ty=Math.cos(b),L=18+Fm*0.9;
+  g+=`<circle cx="${px}" cy="${py}" r="${9*S}" fill="#1aa59a" fill-opacity=".75"/>`;
+  g+=`<line x1="${cx}" y1="${cy}" x2="${cx+tx*L}" y2="${cy+ty*L}" stroke="var(--acc)" stroke-width="3.5" marker-end="url(#fa)"/>`;
+  g+=`<text x="${px}" y="${py+5}" text-anchor="middle" font-size="13" font-weight="600" fill="#fff">${fx(Fm)} N</text>`;});
+ g+=`<circle r="${4.5*S}" fill="#e8862f"/>`;
+ $('fv').innerHTML=g;
+}
+['cur','fac'].forEach(i=>$(i).addEventListener('input',hero)); hero();
+
+/* multipliers */
+const M=[['Lewis stress alone',1,'base'],['× K<sub>o</sub> 1.5 overload','1.5','legged robot lands and hits things'],['× K<sub>v</sub> 1.4 dynamic','2.1','peak torque at low speed; ground gears'],['× K<sub>m</sub> 1.3 uneven face load','2.73','8 mm face with small misalignment']];
+$('mult').innerHTML=M.map(m=>`<div class="mr"><span>${m[0]}</span><div class="tr"><i style="width:${m[1]/3*100}%;background:var(--acc)"></i></div><b>× ${m[1]}</b></div><div class="mr" style="margin-top:-8px"><span></span><span class="why">${m[2]}</span><span></span></div>`).join('');
+
+/* bending bars */
+const B=[['Sun 15T','Y 0.290',69.4,300,'300 MPa'],['Planet 30T','Y 0.359',56.0,210,'210 (70%, reversed)'],['Ring 75T','Y 0.435',46.2,250,'250 (nitrided)']];
+$('bt').innerHTML=B.map(b=>{const sf=b[3]/b[2];return `<div class="br"><div><div class="n">${b[0]}</div><span class="why">${b[1]} · ${fx(b[2])} MPa</span></div><div class="tr"><i style="width:${b[2]/320*100}%;background:${col(sf)}"></i><div class="lim" style="left:${b[3]/320*100}%"><span>${b[4]}</span></div></div><div class="s" style="color:${col(sf)}">SF ${fx(sf)}</div></div>`;}).join('');
+
+/* contact picture */
+{let g='';
+ g+=`<circle cx="95" cy="110" r="45" fill="#e8862f" fill-opacity=".85"/><circle cx="185" cy="110" r="45" fill="#1aa59a" fill-opacity=".85"/><rect x="137" y="100" width="6" height="20" fill="var(--bad)"/>`;
+ g+=`<text x="140" y="190" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="600">convex on convex</text><text x="140" y="210" text-anchor="middle" font-size="13" fill="var(--bad)">narrow strip · 676 MPa</text>`;
+ g+=`<path d="M300 40 A95 95 0 0 0 300 180 L 470 180 L470 40Z" fill="#7b61d6" fill-opacity=".3"/><circle cx="380" cy="110" r="68" fill="none"/><path d="M455 110 m-70 0 a70 70 0 1 0 140 0 a70 70 0 1 0 -140 0" fill="none"/>`;
+ g+=`<circle cx="410" cy="110" r="45" fill="#1aa59a" fill-opacity=".85"/><path d="M372 70 A60 60 0 0 0 372 150" fill="none" stroke="#7b61d6" stroke-width="8"/><rect x="361" y="92" width="8" height="36" fill="var(--warm)"/>`;
+ g+=`<text x="400" y="190" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="600">convex in concave</text><text x="400" y="210" text-anchor="middle" font-size="13" fill="var(--warm)">wider strip · 302 MPa</text>`;
+ $('cv').innerHTML=g;}
+}
+</script>
+</body>
+</html>
